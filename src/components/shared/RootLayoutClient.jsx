@@ -45,7 +45,7 @@ export default function RootLayoutClient({ children }) {
           <ScrollToTop />
           <GetFreeAIButton />
           <TelegramButton />
-          <FreeOfferPopupGlobal />
+          {/* <FreeOfferPopupGlobal /> */}
         </>
       )}
 
