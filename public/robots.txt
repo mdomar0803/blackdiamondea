@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /checkout
+Disallow: /pro-tools-checkout
+
+Sitemap: https://app.blackdiamondea.info/sitemap.xml
