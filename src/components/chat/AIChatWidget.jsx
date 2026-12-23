@@ -241,7 +241,226 @@ function BotAvatar({ compact = false }) {
   );
 }
 
-function DraggableCrystalDiamondBot({
+function DiamondCanvas3D({ isThinking }) {
+  const canvasRef = useRef(null);
+  const thinkingRef = useRef(isThinking);
+  thinkingRef.current = isThinking;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const size = 112;
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Brilliant-cut 3D diamond vertices (crown, girdle, pavilion tip)
+    const apex = [0, -34, 0];
+    const crownRadius = 19;
+    const girdleRadius = 31;
+    const crownY = -14;
+    const girdleY = -3;
+    const tip = [0, 38, 0];
+    const sides = 8;
+
+    const crownRing = [];
+    const girdleRing = [];
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * Math.PI * 2;
+      crownRing.push([
+        Math.cos(a) * crownRadius,
+        crownY,
+        Math.sin(a) * crownRadius,
+      ]);
+      girdleRing.push([
+        Math.cos(a) * girdleRadius,
+        girdleY,
+        Math.sin(a) * girdleRadius,
+      ]);
+    }
+
+    const faces = [];
+    for (let i = 0; i < sides; i++) {
+      const next = (i + 1) % sides;
+      faces.push([apex, crownRing[next], crownRing[i]]);
+      faces.push([crownRing[i], crownRing[next], girdleRing[next]]);
+      faces.push([crownRing[i], girdleRing[next], girdleRing[i]]);
+      faces.push([girdleRing[i], girdleRing[next], tip]);
+    }
+
+    const rotateY = ([x, y, z], angle) => {
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      return [x * c + z * s, y, -x * s + z * c];
+    };
+
+    const rotateX = ([x, y, z], angle) => {
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      return [x, y * c - z * s, y * s + z * c];
+    };
+
+    const project = ([x, y, z], bounceY) => {
+      const fov = 170;
+      const scale = fov / (fov + z + 62);
+      return {
+        x: size / 2 + x * scale,
+        y: size / 2 + 2 + (y + bounceY) * scale,
+        z,
+      };
+    };
+
+    const cross = (a, b) => [
+      a[1] * b[2] - a[2] * b[1],
+      a[2] * b[0] - a[0] * b[2],
+      a[0] * b[1] - a[1] * b[0],
+    ];
+
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    const norm = (v) => {
+      const len = Math.hypot(v[0], v[1], v[2]) || 1;
+      return [v[0] / len, v[1] / len, v[2] / len];
+    };
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const lightDir = norm([0.55, -0.65, 0.85]);
+
+    let rafId = 0;
+    let angleY = 0.4;
+    const startTime = performance.now();
+
+    const render = (now) => {
+      const t = (now - startTime) / 1000;
+      const speed = thinkingRef.current ? 0.036 : 0.014;
+      angleY += speed;
+      const tiltX = 0.24 + Math.sin(t * 1.4) * 0.06;
+      const bounceY = Math.sin(t * 2.5) * 4.5;
+
+      ctx.clearRect(0, 0, size, size);
+
+      // Soft ground shadow
+      const shadowScale = 1 - Math.max(0, -bounceY) * 0.035;
+      ctx.save();
+      ctx.fillStyle = "rgba(245, 158, 11, 0.22)";
+      ctx.beginPath();
+      ctx.ellipse(
+        size / 2,
+        size - 8,
+        24 * shadowScale,
+        4.2 * shadowScale,
+        0,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+      ctx.restore();
+
+      const projectedFaces = faces
+        .map((tri) => {
+          const rot = tri.map((pt) => rotateX(rotateY(pt, angleY), tiltX));
+          const normal = norm(cross(sub(rot[1], rot[0]), sub(rot[2], rot[0])));
+          if (normal[2] <= 0) return null; // Backface culling for true 3D depth
+
+          const intensity = Math.max(0, dot(normal, lightDir));
+          const avgZ = (rot[0][2] + rot[1][2] + rot[2][2]) / 3;
+          const pts = rot.map((pt) => project(pt, bounceY));
+          return { pts, avgZ, intensity };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.avgZ - b.avgZ);
+
+      for (const face of projectedFaces) {
+        const { pts, intensity } = face;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        ctx.lineTo(pts[1].x, pts[1].y);
+        ctx.lineTo(pts[2].x, pts[2].y);
+        ctx.closePath();
+
+        const r = Math.round(45 + intensity * 210);
+        const g = Math.round(32 + intensity * 165);
+        const b = Math.round(12 + intensity * 45);
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.94)`;
+        ctx.fill();
+
+        ctx.strokeStyle = `rgba(254, 240, 138, ${0.32 + intensity * 0.6})`;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+
+      // Big round eyes with black pupils on the front face (blink every ~4.6s)
+      const blinkCycle = t % 4.6;
+      const isBlinking = blinkCycle > 4.38;
+      const eyeY = size / 2 - 4 + bounceY * 0.88;
+      const eyeSpread = 12.5;
+      const eyeRadius = 7.4;
+
+      const drawEye = (cx) => {
+        ctx.save();
+        ctx.translate(cx, eyeY);
+        if (isBlinking) {
+          ctx.strokeStyle = "#fde68a";
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-eyeRadius, 0);
+          ctx.lineTo(eyeRadius, 0);
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+
+        // Outer golden rim
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(0, 0, eyeRadius + 1.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Big white-gold eyeball
+        ctx.fillStyle = "#fffbeb";
+        ctx.beginPath();
+        ctx.arc(0, 0, eyeRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Black pupil point
+        const pupilOffsetX = Math.sin(angleY) * 1.4;
+        ctx.fillStyle = "#09090b";
+        ctx.beginPath();
+        ctx.arc(pupilOffsetX, 0.4, 3.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp specular catchlight
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(-2.2, -2.4, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      drawEye(size / 2 - eyeSpread);
+      drawEye(size / 2 + eyeSpread);
+
+      rafId = requestAnimationFrame(render);
+    };
+
+    rafId = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      width={112}
+      height={112}
+      className="h-[112px] w-[112px] drop-shadow-[0_14px_28px_rgba(245,158,11,0.34)]"
+    />
+  );
+}
+
+function Draggable3DDiamondBot({
   isOpen,
   isThinking,
   bubbleText,
@@ -283,8 +502,8 @@ function DraggableCrystalDiamondBot({
       movedRef.current = true;
     }
 
-    const width = botRef.current?.offsetWidth || 96;
-    const height = botRef.current?.offsetHeight || 96;
+    const width = botRef.current?.offsetWidth || 112;
+    const height = botRef.current?.offsetHeight || 112;
     const maxX = Math.max(12, window.innerWidth - width - 12);
     const maxY = Math.max(12, window.innerHeight - height - 12);
 
@@ -349,47 +568,7 @@ function DraggableCrystalDiamondBot({
       } transition-transform duration-150`}
     >
       <style jsx>{`
-        @keyframes bdDiamondBounce {
-          0%,
-          100% {
-            transform: translateY(0px);
-          }
-          50% {
-            transform: translateY(-10px);
-          }
-        }
-        @keyframes bdDiamondSpin3D {
-          0% {
-            transform: perspective(420px) rotateY(0deg);
-          }
-          50% {
-            transform: perspective(420px) rotateY(180deg);
-          }
-          100% {
-            transform: perspective(420px) rotateY(360deg);
-          }
-        }
-        @keyframes bdEyeBlinkRound {
-          0%,
-          86%,
-          100% {
-            transform: scaleY(1);
-          }
-          90%,
-          94% {
-            transform: scaleY(0.12);
-          }
-        }
-        @keyframes bdFacetSparkle {
-          0%,
-          100% {
-            opacity: 0.2;
-          }
-          50% {
-            opacity: 0.95;
-          }
-        }
-        @keyframes bdBubbleFloat {
+        @keyframes bdBubbleReveal {
           0% {
             opacity: 0;
             transform: translate(-50%, 6px) scale(0.94);
@@ -404,34 +583,14 @@ function DraggableCrystalDiamondBot({
             transform: translate(-50%, -4px) scale(0.95);
           }
         }
-        .bd-diamond-bounce {
-          animation: bdDiamondBounce 2.6s ease-in-out infinite;
-        }
-        .bd-diamond-spin {
-          transform-style: preserve-3d;
-          animation: bdDiamondSpin3D 7.5s ease-in-out infinite;
-        }
-        .bd-diamond-spin-fast {
-          transform-style: preserve-3d;
-          animation: bdDiamondSpin3D 2.6s ease-in-out infinite;
-        }
-        .bd-eye-round {
-          transform-box: fill-box;
-          transform-origin: center;
-          animation: bdEyeBlinkRound 4.6s ease-in-out infinite;
-        }
-        .bd-sparkle {
-          animation: bdFacetSparkle 2.4s ease-in-out infinite;
-        }
         .bd-bubble {
-          animation: bdBubbleFloat 4.4s ease-in-out infinite;
+          animation: bdBubbleReveal 4.4s ease-in-out infinite;
         }
       `}</style>
 
-      {/* Floating "Ask me" / "Thinking..." Bubble */}
       {(showBubble || isThinking) && (
         <div
-          className={`pointer-events-none absolute -top-10 left-1/2 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-300/75 bg-[#0B0B10]/95 px-3 py-1 text-[10.5px] font-black tracking-wider text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.38)] ${
+          className={`pointer-events-none absolute -top-8 left-1/2 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-300/75 bg-[#0B0B10]/95 px-3 py-1 text-[10.5px] font-black tracking-wider text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.38)] ${
             isThinking ? "opacity-100 -translate-x-1/2" : "bd-bubble"
           }`}
         >
@@ -440,97 +599,7 @@ function DraggableCrystalDiamondBot({
         </div>
       )}
 
-      {/* Pure Crystal Diamond Bot (Bounce + Rotate + Big Round Eyes) */}
-      <div className="bd-diamond-bounce drop-shadow-[0_14px_28px_rgba(245,158,11,0.36)]">
-        <div className={isThinking ? "bd-diamond-spin-fast" : "bd-diamond-spin"}>
-          <svg
-            width="96"
-            height="92"
-            viewBox="0 0 96 92"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id="bdCrystalOuter" x1="8" y1="8" x2="88" y2="86">
-                <stop offset="0%" stopColor="#fef9c3" />
-                <stop offset="35%" stopColor="#fbbf24" />
-                <stop offset="72%" stopColor="#d97706" />
-                <stop offset="100%" stopColor="#fef08a" />
-              </linearGradient>
-              <linearGradient id="bdCrystalBody" x1="48" y1="8" x2="48" y2="86">
-                <stop offset="0%" stopColor="#272013" stopOpacity="0.95" />
-                <stop offset="55%" stopColor="#0e0c0a" stopOpacity="0.96" />
-                <stop offset="100%" stopColor="#452b05" stopOpacity="0.92" />
-              </linearGradient>
-              <radialGradient id="bdEyeSphere" cx="35%" cy="35%" r="65%">
-                <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="45%" stopColor="#fde047" />
-                <stop offset="100%" stopColor="#d97706" />
-              </radialGradient>
-            </defs>
-
-            {/* True Brilliant-Cut Diamond Silhouette */}
-            <polygon
-              points="24,10 72,10 90,34 48,85 6,34"
-              fill="url(#bdCrystalBody)"
-              stroke="url(#bdCrystalOuter)"
-              strokeWidth="2.6"
-              strokeLinejoin="round"
-            />
-
-            {/* Crown & Pavilion Facet Lines */}
-            <polyline
-              points="6,34 90,34"
-              stroke="#fbbf24"
-              strokeOpacity="0.55"
-              strokeWidth="1.4"
-            />
-            <polyline
-              points="24,10 34,34 48,85 62,34 72,10"
-              stroke="#fde68a"
-              strokeOpacity="0.35"
-              strokeWidth="1.2"
-              fill="none"
-            />
-            <line
-              x1="48"
-              y1="10"
-              x2="48"
-              y2="34"
-              stroke="#fef9c3"
-              strokeOpacity="0.4"
-              strokeWidth="1.2"
-            />
-
-            {/* Crystal Highlights */}
-            <polygon
-              className="bd-sparkle"
-              points="24,10 48,10 34,34 6,34"
-              fill="#fef08a"
-              fillOpacity="0.16"
-            />
-            <polygon
-              className="bd-sparkle"
-              points="72,10 90,34 62,34"
-              fill="#ffffff"
-              fillOpacity="0.12"
-            />
-
-            {/* Big Round Blinking Eyes */}
-            <g className="bd-eye-round">
-              <circle cx="36.5" cy="34" r="8.2" fill="#09090b" stroke="#fde68a" strokeWidth="1.6" />
-              <circle cx="36.5" cy="34" r="6.4" fill="url(#bdEyeSphere)" />
-              <circle cx="38.8" cy="31.5" r="2.1" fill="#ffffff" />
-            </g>
-            <g className="bd-eye-round">
-              <circle cx="59.5" cy="34" r="8.2" fill="#09090b" stroke="#fde68a" strokeWidth="1.6" />
-              <circle cx="59.5" cy="34" r="6.4" fill="url(#bdEyeSphere)" />
-              <circle cx="61.8" cy="31.5" r="2.1" fill="#ffffff" />
-            </g>
-          </svg>
-        </div>
-      </div>
+      <DiamondCanvas3D isThinking={isThinking} />
     </div>
   );
 }
@@ -577,7 +646,6 @@ export default function AIChatWidget() {
   const requestSeqRef = useRef(0);
   const loadingRef = useRef(false);
 
-  // Periodically float "Ask me" above the crystal diamond bot when idle.
   useEffect(() => {
     if (isOpen || isLoading) {
       setShowBubble(false);
@@ -593,7 +661,6 @@ export default function AIChatWidget() {
     return () => clearInterval(interval);
   }, [isOpen, isLoading]);
 
-  // Restore the visitor's details for this browser tab only.
   useEffect(() => {
     try {
       const stored = sessionStorage.getItem(LEAD_STORAGE_KEY);
@@ -611,14 +678,12 @@ export default function AIChatWidget() {
     }
   }, []);
 
-  // Open from the floating button or header CTA.
   useEffect(() => {
     const handleOpen = () => setIsOpen(true);
     window.addEventListener("open-ai-chat", handleOpen);
     return () => window.removeEventListener("open-ai-chat", handleOpen);
   }, []);
 
-  // Close with Escape while open.
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event) => {
@@ -628,7 +693,6 @@ export default function AIChatWidget() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
 
-  // Abort any in-flight request on unmount.
   useEffect(() => {
     return () => {
       requestSeqRef.current += 1;
@@ -637,7 +701,6 @@ export default function AIChatWidget() {
     };
   }, []);
 
-  // Focus the first field or composer on desktop when the panel opens.
   useEffect(() => {
     if (!isOpen) return;
     const timer = setTimeout(() => {
@@ -652,7 +715,6 @@ export default function AIChatWidget() {
     return () => clearTimeout(timer);
   }, [isOpen, session]);
 
-  // Keep the latest message / typing indicator in view.
   useEffect(() => {
     if (!isOpen || !session) return;
     const container = scrollRef.current;
@@ -663,7 +725,6 @@ export default function AIChatWidget() {
     return () => cancelAnimationFrame(raf);
   }, [messages, isLoading, error, isOpen, session]);
 
-  // Auto-grow the textarea up to its max height.
   useEffect(() => {
     const el = inputRef.current;
     if (!el) return;
@@ -677,12 +738,12 @@ export default function AIChatWidget() {
     const panelH = Math.min(580, window.innerHeight * 0.68);
     const left = Math.min(
       Math.max(12, window.innerWidth - panelW - 16),
-      Math.max(12, botPos.x + 96 - panelW),
+      Math.max(12, botPos.x + 112 - panelW),
     );
     const preferAbove = botPos.y - panelH - 14 >= 12;
     const top = preferAbove
       ? botPos.y - panelH - 14
-      : Math.min(window.innerHeight - panelH - 12, botPos.y + 108);
+      : Math.min(window.innerHeight - panelH - 12, botPos.y + 124);
     return { left: `${left}px`, top: `${top}px`, right: "auto", bottom: "auto" };
   }, [botPos]);
 
@@ -938,7 +999,7 @@ export default function AIChatWidget() {
 
   return (
     <>
-      <DraggableCrystalDiamondBot
+      <Draggable3DDiamondBot
         isOpen={isOpen}
         isThinking={isLoading || isStarting}
         bubbleText={ASK_ME_LABELS[bubbleIndex]}
@@ -953,12 +1014,10 @@ export default function AIChatWidget() {
           role="dialog"
           aria-label="BlackDiamond support chat"
           style={panelStyle}
-          className="bd-chat-panel fixed bottom-[7.5rem] right-3 z-[9999] flex h-[min(68dvh,580px)] max-h-[calc(100dvh-9rem)] w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-[24px] border border-amber-400/35 bg-white/95 shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur-2xl animate-in fade-in slide-in-from-bottom-2 duration-200 dark:bg-[#0B0B10]/95 sm:right-5 sm:w-[400px]"
+          className="bd-chat-panel fixed bottom-[8.75rem] right-3 z-[9999] flex h-[min(68dvh,580px)] max-h-[calc(100dvh-10rem)] w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-[24px] border border-amber-400/35 bg-white/95 shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur-2xl animate-in fade-in slide-in-from-bottom-2 duration-200 dark:bg-[#0B0B10]/95 sm:right-5 sm:w-[400px]"
         >
-          {/* Top accent line */}
           <div className="pointer-events-none absolute inset-x-6 top-0 z-10 h-[1.5px] bg-gradient-to-r from-transparent via-amber-400/90 to-transparent" />
 
-          {/* Header */}
           <div className="bd-chat-header relative flex shrink-0 items-center gap-3 border-b border-amber-500/20 px-4 py-3.5 backdrop-blur-xl">
             <div className="relative shrink-0">
               <BotAvatar />
@@ -1098,7 +1157,6 @@ export default function AIChatWidget() {
             </div>
           ) : (
             <>
-              {/* Messages */}
               <div
                 ref={scrollRef}
                 role="log"
@@ -1192,7 +1250,6 @@ export default function AIChatWidget() {
                 )}
               </div>
 
-              {/* Composer */}
               <div className="bd-chat-composer shrink-0 border-t border-amber-500/20 px-3.5 pb-3 pt-3">
                 <form onSubmit={handleSubmit} className="flex items-end gap-2">
                   <div className="bd-chat-input flex min-w-0 flex-1 items-end rounded-2xl border border-amber-500/30 bg-white/80 px-3 py-1 focus-within:border-amber-400 dark:bg-black/40">
