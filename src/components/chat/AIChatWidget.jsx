@@ -281,6 +281,23 @@ const unit = ([x, y, z]) => {
   return [x / len, y / len, z / len];
 };
 
+// পর্দায় হীরার বাইরের সীমারেখা (convex hull)
+const hull = (points) => {
+  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const turn = (o, a, b) =>
+    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list) => {
+    const out = [];
+    list.forEach((p) => {
+      while (out.length > 1 && turn(out[out.length - 2], out[out.length - 1], p) <= 0) out.pop();
+      out.push(p);
+    });
+    out.pop();
+    return out;
+  };
+  return [...half(sorted), ...half([...sorted].reverse())];
+};
+
 // হীরার রেখার জাল: প্রতিটা কোণা আর কোন কোণা থেকে কোথায় যাওয়া যায়
 const GEM_WIRES = (() => {
   const points = [...new Set(GEM_MODEL.faces.flat())];
@@ -305,15 +322,16 @@ const nextCorner = (at, from) => {
   return choices[Math.floor(Math.random() * choices.length)];
 };
 
-const TRAIL = 0.55; // আলোর লেজের দৈর্ঘ্য
+const TRAIL = 0.8; // আলোর লেজের দৈর্ঘ্য
 
 // আলোর উৎস: [দিক, রং, তীক্ষ্ণতা]
 const GEM_LIGHTS = [
-  [unit([-0.6, -0.7, 0.45]), [215, 225, 245], 7],
-  [unit([0.75, 0.2, 0.55]), [255, 190, 80], 14],
-  [unit([-0.8, 0.45, 0.3]), [240, 170, 60], 12],
-  [unit([0.2, -0.95, 0.2]), [150, 165, 190], 4],
-  [unit([0.5, -0.3, -0.8]), [255, 225, 170], 5],
+  [unit([-0.55, -0.65, 0.52]), [225, 238, 255], 8],
+  [unit([0.7, 0.15, 0.7]), [255, 214, 140], 16],
+  [unit([-0.75, 0.4, 0.5]), [120, 145, 195], 7],
+  [unit([0.15, -0.95, 0.28]), [180, 200, 235], 5],
+  [unit([0.45, -0.45, 0.77]), [255, 255, 255], 30],
+  [unit([0.1, 0.55, 0.83]), [90, 110, 160], 6],
 ];
 
 // চোখ কোন দিকে তাকাবে: [ডানে-বামে, উপরে-নিচে]
@@ -333,7 +351,7 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
     if (!ctx) return;
 
     const SIZE = 120;
-    const R = 56; // হীরার আকার
+    const R = 52; // হীরার আকার
     const CAMERA = 6;
     const TILT = -0.13;
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -346,7 +364,7 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
     eyes.src = EYES_IMAGE;
 
     // রেখার ভেতরে ছুটে বেড়ানো আলো; path[0] থেকে path[1] এর দিকে যাচ্ছে
-    const runners = Array.from({ length: 30 }, (_, i) => {
+    const runners = Array.from({ length: 16 }, (_, i) => {
       const start = i % GEM_WIRES.points.length;
       const end = nextCorner(start, -1);
       return {
@@ -401,6 +419,16 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
 
       ctx.clearRect(0, 0, SIZE, SIZE);
 
+      // বাইরের সীমারেখা: কালো ব্যাকগ্রাউন্ডেও হীরা যেন স্পষ্ট বোঝা যায়
+      const outline = hull(GEM_WIRES.points.map((pt) => project(rotate(pt))));
+      path(outline);
+      ctx.save();
+      ctx.shadowColor = `rgba(170,200,255,${0.35 + 0.35 * energy})`;
+      ctx.shadowBlur = (4 + 3 * energy) * dpr;
+      ctx.fillStyle = "#0d1120";
+      ctx.fill();
+      ctx.restore();
+
       // সামনের দিকের facet গুলো
       const visible = new Set(); // সামনে দেখা যাচ্ছে এমন রেখা
       GEM_MODEL.faces.forEach((face, index) => {
@@ -423,7 +451,7 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
         if (facing <= 0) return;
 
         const reflect = [0, 1, 2].map((k) => 2 * facing * n[k] - view[k]);
-        const color = [13, 14, 19];
+        const color = [11, 13, 21];
         GEM_LIGHTS.forEach(([dir, rgb, power]) => {
           const hit = Math.pow(
             Math.max(0, reflect[0] * dir[0] + reflect[1] * dir[1] + reflect[2] * dir[2]),
@@ -431,7 +459,9 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
           );
           for (let k = 0; k < 3; k++) color[k] += rgb[k] * hit * 0.62;
         });
-        const tone = [1.35, 0.7, 1, 0.55][index % 4];
+        // পালা করে কিছু কাট ভেতর থেকে ঝলমল করে
+        const shimmer = Math.max(0, Math.sin(t * 1.5 + index * 2.4)) ** 6;
+        const tone = [1.55, 0.75, 1.15, 0.6][index % 4] + shimmer * 1.1;
         const shade = (f) =>
           `rgb(${color.map((value) => Math.min(255, Math.round(value * tone * f))).join(",")})`;
 
@@ -439,8 +469,8 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
         const mid = [(s[1][0] + s[2][0]) / 2, (s[1][1] + s[2][1]) / 2];
         const fill = ctx.createLinearGradient(s[0][0], s[0][1], mid[0], mid[1]);
         fill.addColorStop(0, shade(1.7));
-        fill.addColorStop(0.55, shade(0.85));
-        fill.addColorStop(1, shade(0.4));
+        fill.addColorStop(0.5, shade(0.8));
+        fill.addColorStop(1, shade(0.45));
         path(s);
         ctx.fillStyle = fill;
         ctx.fill();
@@ -451,7 +481,7 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
           (s[0][1] + s[1][1] + s[2][1]) / 3,
         ];
         path([s[index % 3], s[(index + 1) % 3], centre]);
-        ctx.fillStyle = index % 5 === 0 ? "rgba(245,175,70,0.2)" : "rgba(170,185,215,0.1)";
+        ctx.fillStyle = index % 5 === 0 ? "rgba(255,205,120,0.2)" : "rgba(190,215,255,0.14)";
         ctx.fill();
 
         // কালচে রেখা, যার ভেতর দিয়ে আলো চলে
@@ -460,20 +490,45 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
         visible.add(edgeKey(a1, a2));
         visible.add(edgeKey(a2, a0));
         path(s);
-        ctx.strokeStyle = "#24262e";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        const steel = Math.round(72 + facing * 38);
-        ctx.strokeStyle = `rgb(${steel},${steel + 3},${steel + 14})`;
-        ctx.lineWidth = 0.8;
+        const steel = Math.round(105 + facing * 70);
+        ctx.strokeStyle = `rgba(${steel},${steel + 8},${steel + 26},0.85)`;
+        ctx.lineWidth = 0.75;
         ctx.stroke();
       });
+
+      ctx.save();
+      path(outline);
+      ctx.clip();
+      ctx.globalCompositeOperation = "lighter";
+      const breathe = 0.5 + 0.5 * Math.sin(t * 1.7);
+      const core = ctx.createRadialGradient(cx, cy + 8, 0, cx, cy + 8, R * 0.95);
+      core.addColorStop(0, `rgba(255,200,105,${(0.16 + 0.1 * breathe) * (0.6 + 0.4 * energy)})`);
+      core.addColorStop(0.55, `rgba(95,135,225,${0.08 + 0.07 * energy})`);
+      core.addColorStop(1, "rgba(95,135,225,0)");
+      ctx.fillStyle = core;
+      ctx.fillRect(0, 0, SIZE, SIZE);
+      ctx.restore();
+
+      // চোখ-হাসি ফুটিয়ে তুলতে মুখের পেছনে হালকা গাঢ় ছায়া
+      const face = ctx.createRadialGradient(cx, cy + 16, 0, cx, cy + 16, R * 0.55);
+      face.addColorStop(0, "rgba(3,4,9,0.72)");
+      face.addColorStop(0.65, "rgba(3,4,9,0.45)");
+      face.addColorStop(1, "rgba(3,4,9,0)");
+      ctx.fillStyle = face;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 16, R * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      path(outline);
+      ctx.strokeStyle = "#dbe4f5";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
 
       // প্রতিটা রেখার ভেতরে আলো এদিক-সেদিক ছুটছে, কোথাও থামে না
       const screen = GEM_WIRES.points.map((pt) => project(rotate(pt)));
       const hurry = thinking ? 1.8 : 0.4 + 0.95 * energy;
       // [রং][লেজের অংশ]
-      const glow = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+      const streaks = [];
 
       runners.forEach((r) => {
         r.done += r.speed * hurry * dt;
@@ -485,53 +540,54 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
           n = r.path.length;
         }
 
-        // মাথা থেকে পেছনের দিকে লেজ আঁকা
-        let segment = n - 2;
-        let along = r.done;
-        const step = TRAIL / 12;
-        const spot = () => {
-          const a = r.path[segment];
-          const b = r.path[segment + 1];
-          const f = along / edgeLength(a, b);
+        // মাথা থেকে পেছনের দিকে লেজের বিন্দুগুলো
+        const at = (a, b, d) => {
+          const f = d / edgeLength(a, b);
           return [
             screen[a][0] + (screen[b][0] - screen[a][0]) * f,
             screen[a][1] + (screen[b][1] - screen[a][1]) * f,
           ];
         };
-        for (let k = 0; k < 12; k++) {
-          let rest = step;
-          while (rest > 1e-6) {
-            const move = Math.min(rest, along);
-            const from = spot();
-            along -= move;
-            const to = spot();
-            if (visible.has(edgeKey(r.path[segment], r.path[segment + 1]))) {
-              const part = glow[Math.floor(k / 3)];
-              part.moveTo(...from);
-              part.lineTo(...to);
-            }
-            rest -= move;
-            if (along <= 1e-6) {
-              if (segment === 0) return;
-              segment -= 1;
-              along = edgeLength(r.path[segment], r.path[segment + 1]);
-            }
+        let line = [];
+        let left = TRAIL;
+        for (let seg = n - 2; seg >= 0 && left > 0; seg--) {
+          const a = r.path[seg];
+          const b = r.path[seg + 1];
+          const front = seg === n - 2 ? r.done : edgeLength(a, b);
+          const back = Math.max(0, front - left);
+          left -= front - back;
+          if (visible.has(edgeKey(a, b))) {
+            if (!line.length) line.push(at(a, b, front));
+            line.push(at(a, b, back));
+          } else if (line.length) {
+            streaks.push(line);
+            line = [];
           }
         }
+        if (line.length) streaks.push(line);
       });
 
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round";
-      // সোনালি আলো
       const bright = 0.55 + 0.45 * energy;
-      [0.95, 0.65, 0.38, 0.16].forEach((alpha, k) => {
-        ctx.strokeStyle = `rgba(255,184,40,${alpha * 0.3 * bright})`;
-        ctx.lineWidth = 4.6;
-        ctx.stroke(glow[k]);
-        ctx.strokeStyle = `rgba(${k ? "255,196,60" : "255,232,150"},${alpha * bright})`;
-        ctx.lineWidth = 1.5;
-        ctx.stroke(glow[k]);
+      streaks.forEach((line) => {
+        const [hx, hy] = line[0];
+        const [tx, ty] = line[line.length - 1];
+        if (Math.hypot(hx - tx, hy - ty) < 1) return;
+        const fade = ctx.createLinearGradient(hx, hy, tx, ty);
+        fade.addColorStop(0, `rgba(255,236,175,${bright})`);
+        fade.addColorStop(0.35, `rgba(255,190,60,${0.75 * bright})`);
+        fade.addColorStop(1, "rgba(255,170,30,0)");
+        ctx.beginPath();
+        line.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.strokeStyle = fade;
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
       });
       ctx.restore();
 
@@ -558,7 +614,7 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
       const smile = cycle < 1.8 ? Math.sin((cycle / 1.8) * Math.PI) ** 0.6 : 0;
       const grin = Math.max(smile * (0.35 + 0.65 * energy), 0.55 * energy);
 
-      const eyeR = 0.175 * R;
+      const eyeR = 0.19 * R;
       const eyeY = cy + 0.18 * R;
       [-0.32, 0.32].forEach((side, i) => {
         const x = cx + side * R;
@@ -615,7 +671,7 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
       ctx.shadowColor = "#f59e0b";
       ctx.shadowBlur = 6 + 5 * grin;
       ctx.strokeStyle = "#ffd577";
-      ctx.lineWidth = 1.8 + 0.5 * grin;
+      ctx.lineWidth = 2.5 + 0.5 * grin;
       ctx.beginPath();
       ctx.moveTo(cx - half, mouthY);
       ctx.quadraticCurveTo(cx, mouthY + depth * 2, cx + half, mouthY);
@@ -643,7 +699,7 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={`pointer-events-none block h-[60px] w-[60px] transition-transform duration-300 sm:h-[76px] sm:w-[76px] ${
+      className={`pointer-events-none block h-[64px] w-[64px] transition-transform duration-300 sm:h-[80px] sm:w-[80px] ${
         isAwake ? "scale-110" : "scale-100"
       }`}
     />
@@ -695,8 +751,8 @@ function Draggable3DDiamondBot({
       movedRef.current = true;
     }
 
-    const width = botRef.current?.offsetWidth || 76;
-    const height = botRef.current?.offsetHeight || 76;
+    const width = botRef.current?.offsetWidth || 80;
+    const height = botRef.current?.offsetHeight || 80;
     const maxX = Math.max(12, window.innerWidth - width - 12);
     const maxY = Math.max(12, window.innerHeight - height - 12);
 
@@ -794,7 +850,6 @@ function Draggable3DDiamondBot({
             isThinking ? "opacity-100" : "bd-bubble"
           }`}
         >
-          <span className="h-1.5 w-1.5 rotate-45 bg-amber-400" />
           <span>{isThinking ? "Thinking..." : bubbleText}</span>
         </div>
       )}
@@ -941,12 +996,12 @@ export default function AIChatWidget() {
     const panelH = Math.min(580, window.innerHeight * 0.68);
     const left = Math.min(
       Math.max(12, window.innerWidth - panelW - 16),
-      Math.max(12, botPos.x + (window.innerWidth < 640 ? 60 : 76) - panelW),
+      Math.max(12, botPos.x + (window.innerWidth < 640 ? 64 : 80) - panelW),
     );
     const preferAbove = botPos.y - panelH - 14 >= 12;
     const top = preferAbove
       ? botPos.y - panelH - 14
-      : Math.min(window.innerHeight - panelH - 12, botPos.y + 88);
+      : Math.min(window.innerHeight - panelH - 12, botPos.y + 92);
     return { left: `${left}px`, top: `${top}px`, right: "auto", bottom: "auto" };
   }, [botPos]);
 
