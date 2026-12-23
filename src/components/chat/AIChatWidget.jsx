@@ -281,6 +281,32 @@ const unit = ([x, y, z]) => {
   return [x / len, y / len, z / len];
 };
 
+// হীরার রেখার জাল: প্রতিটা কোণা আর কোন কোণা থেকে কোথায় যাওয়া যায়
+const GEM_WIRES = (() => {
+  const points = [...new Set(GEM_MODEL.faces.flat())];
+  const faces = GEM_MODEL.faces.map((face) => face.map((pt) => points.indexOf(pt)));
+  const links = points.map(() => new Set());
+  faces.forEach(([a, b, c]) => {
+    [[a, b], [b, c], [c, a]].forEach(([x, y]) => {
+      links[x].add(y);
+      links[y].add(x);
+    });
+  });
+  return { points, faces, links: links.map((set) => [...set]) };
+})();
+
+const edgeKey = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
+const edgeLength = (a, b) =>
+  Math.hypot(...GEM_WIRES.points[a].map((v, k) => v - GEM_WIRES.points[b][k]));
+
+// কোণায় পৌঁছালে অন্য একটা রেখায় ঢুকে পড়ে (যেদিক থেকে এলো সেদিকে ফেরে না)
+const nextCorner = (at, from) => {
+  const choices = GEM_WIRES.links[at].filter((c) => c !== from);
+  return choices[Math.floor(Math.random() * choices.length)];
+};
+
+const TRAIL = 0.55; // আলোর লেজের দৈর্ঘ্য
+
 // আলোর উৎস: [দিক, রং, তীক্ষ্ণতা]
 const GEM_LIGHTS = [
   [unit([-0.6, -0.7, 0.45]), [215, 225, 245], 7],
@@ -325,6 +351,17 @@ function Authentic3DBlackDiamond({ isThinking }) {
     const eyes = new Image();
     eyes.src = EYES_IMAGE;
 
+    // রেখার ভেতরে ছুটে বেড়ানো আলো; path[0] থেকে path[1] এর দিকে যাচ্ছে
+    const runners = Array.from({ length: 30 }, (_, i) => {
+      const start = i % GEM_WIRES.points.length;
+      const end = nextCorner(start, -1);
+      return {
+        path: [start, end],
+        done: Math.random() * edgeLength(start, end),
+        speed: 0.35 + Math.random() * 0.4,
+        cool: i % 4 === 0,
+      };
+    });
     let angle = 0;
     let lookStep = 0;
     let lookX = 0;
@@ -339,7 +376,7 @@ function Authentic3DBlackDiamond({ isThinking }) {
       const dt = Math.min(now - last, 50) / 1000;
       last = now;
       const t = (now - start) / 1000;
-      angle += dt * (thinkingRef.current ? 0.55 : 0.2);
+      angle += dt * (thinkingRef.current ? 0.45 : 0.16);
 
       const bob = Math.sin(t * 1.4) * 2;
       const cx = SIZE / 2;
@@ -402,7 +439,7 @@ function Authentic3DBlackDiamond({ isThinking }) {
       ctx.restore();
 
       // সামনের দিকের facet গুলো
-      const wires = new Path2D();
+      const visible = new Set(); // সামনে দেখা যাচ্ছে এমন রেখা
       GEM_MODEL.faces.forEach((face, index) => {
         const p = face.map(rotate);
         const a = p[0];
@@ -454,40 +491,85 @@ function Authentic3DBlackDiamond({ isThinking }) {
         ctx.fillStyle = index % 5 === 0 ? "rgba(245,175,70,0.2)" : "rgba(170,185,215,0.1)";
         ctx.fill();
 
-        // রুপালি ফ্রেম
-        wires.moveTo(s[0][0], s[0][1]);
-        wires.lineTo(s[1][0], s[1][1]);
-        wires.lineTo(s[2][0], s[2][1]);
-        wires.closePath();
+        // কালচে রেখা, যার ভেতর দিয়ে আলো চলে
+        const [a0, a1, a2] = GEM_WIRES.faces[index];
+        visible.add(edgeKey(a0, a1));
+        visible.add(edgeKey(a1, a2));
+        visible.add(edgeKey(a2, a0));
         path(s);
-        ctx.strokeStyle = "#50545d";
-        ctx.lineWidth = 1.9;
+        ctx.strokeStyle = "#24262e";
+        ctx.lineWidth = 2;
         ctx.stroke();
-        const metal = ctx.createLinearGradient(s[0][0], s[0][1], mid[0], mid[1]);
-        const light = Math.round(150 + Math.min(105, facing * 70 + color[0] * 0.3));
-        metal.addColorStop(0, `rgb(${light},${light},${Math.min(255, light + 8)})`);
-        metal.addColorStop(0.5, "rgb(120,124,134)");
-        metal.addColorStop(1, index % 3 === 0 ? "#ffd88a" : "#cfd3dc");
-        ctx.strokeStyle = metal;
-        ctx.lineWidth = 0.95;
+        const steel = Math.round(72 + facing * 38);
+        ctx.strokeStyle = `rgb(${steel},${steel + 3},${steel + 14})`;
+        ctx.lineWidth = 0.8;
         ctx.stroke();
       });
 
-      // রেখা ধরে নিয়ন আলো বাম থেকে ডানে ছুটে যায়
-      const head = ((t % 4.5) / 4.5) * 200 - 40;
-      const band = ctx.createLinearGradient(head - 17, cy - 6, head + 17, cy + 6);
-      band.addColorStop(0, "rgba(255,200,110,0)");
-      band.addColorStop(0.35, "rgba(255,205,110,0.35)");
-      band.addColorStop(0.55, "rgba(255,246,218,0.62)");
-      band.addColorStop(0.72, "rgba(190,230,255,0.3)");
-      band.addColorStop(1, "rgba(190,230,255,0)");
+      // প্রতিটা রেখার ভেতরে আলো এদিক-সেদিক ছুটছে, কোথাও থামে না
+      const screen = GEM_WIRES.points.map((pt) => project(rotate(pt)));
+      const hurry = thinkingRef.current ? 1.7 : 1;
+      // [রং][লেজের অংশ]
+      const glow = [0, 1].map(() => [new Path2D(), new Path2D(), new Path2D(), new Path2D()]);
+
+      runners.forEach((r) => {
+        r.done += r.speed * hurry * dt;
+        let n = r.path.length;
+        while (r.done >= edgeLength(r.path[n - 2], r.path[n - 1])) {
+          r.done -= edgeLength(r.path[n - 2], r.path[n - 1]);
+          r.path.push(nextCorner(r.path[n - 1], r.path[n - 2]));
+          if (r.path.length > 6) r.path.shift();
+          n = r.path.length;
+        }
+
+        // মাথা থেকে পেছনের দিকে লেজ আঁকা
+        let segment = n - 2;
+        let along = r.done;
+        const step = TRAIL / 12;
+        const spot = () => {
+          const a = r.path[segment];
+          const b = r.path[segment + 1];
+          const f = along / edgeLength(a, b);
+          return [
+            screen[a][0] + (screen[b][0] - screen[a][0]) * f,
+            screen[a][1] + (screen[b][1] - screen[a][1]) * f,
+          ];
+        };
+        for (let k = 0; k < 12; k++) {
+          let rest = step;
+          while (rest > 1e-6) {
+            const move = Math.min(rest, along);
+            const from = spot();
+            along -= move;
+            const to = spot();
+            if (visible.has(edgeKey(r.path[segment], r.path[segment + 1]))) {
+              const part = glow[r.cool ? 1 : 0][Math.floor(k / 3)];
+              part.moveTo(...from);
+              part.lineTo(...to);
+            }
+            rest -= move;
+            if (along <= 1e-6) {
+              if (segment === 0) return;
+              segment -= 1;
+              along = edgeLength(r.path[segment], r.path[segment + 1]);
+            }
+          }
+        }
+      });
+
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      ctx.strokeStyle = band;
-      ctx.shadowColor = "rgba(255,206,110,0.6)";
-      ctx.shadowBlur = 4;
-      ctx.lineWidth = 1.05;
-      ctx.stroke(wires);
+      ctx.lineCap = "round";
+      ["255,196,92", "140,205,255"].forEach((rgb, c) => {
+        [0.9, 0.55, 0.3, 0.12].forEach((alpha, k) => {
+          ctx.strokeStyle = `rgba(${rgb},${alpha * 0.22})`;
+          ctx.lineWidth = 3.6;
+          ctx.stroke(glow[c][k]);
+          ctx.strokeStyle = `rgba(${k ? rgb : "255,244,214"},${alpha * 0.85})`;
+          ctx.lineWidth = 1;
+          ctx.stroke(glow[c][k]);
+        });
+      });
       ctx.restore();
 
       // চোখ: এক জায়গায় থাকে, পিটপিট করে ও এদিক-ওদিক তাকায়
