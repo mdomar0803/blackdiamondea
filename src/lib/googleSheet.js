@@ -59,6 +59,20 @@ export async function addUser(uid, name, email, phone) {
   });
 }
 
+// Chat leads are written as raw text so user input can never be interpreted
+// as a spreadsheet formula.
+export async function addChatLead({ name, email }) {
+  await sheets.spreadsheets.values.append({
+    spreadsheetId,
+    range: `${USERS_TAB}!A:D`,
+    valueInputOption: "RAW",
+    insertDataOption: "INSERT_ROWS",
+    requestBody: {
+      values: [[`chat-lead-${Date.now()}`, name, email, "N/A"]],
+    },
+  });
+}
+
 // ── Orders ───────────────────────────────────────────────────────────────────
 // Columns: A=OrderID | B=UID | C=Name | D=Email | E=Phone
 //          F=Product | G=Price | H=PaymentMethod | I=Status | J=CreatedAt
