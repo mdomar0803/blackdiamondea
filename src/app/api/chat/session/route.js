@@ -1,4 +1,4 @@
-import { addChatLead, checkUserExists } from "@/lib/googleSheet";
+import { addChatLead, hasChatLead } from "@/lib/googleSheet";
 import { validateLead } from "@/lib/chatValidation";
 import {
   CHAT_SESSION_TTL_SECONDS,
@@ -27,7 +27,7 @@ async function saveLeadBestEffort(lead) {
   }
 
   try {
-    const exists = await checkUserExists(lead.email);
+    const exists = await hasChatLead(lead.email);
     if (!exists) {
       await addChatLead(lead);
     }

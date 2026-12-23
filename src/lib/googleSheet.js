@@ -1,4 +1,5 @@
 import "server-only";
+import crypto from "node:crypto";
 import { google } from "googleapis";
 
 const auth = new google.auth.GoogleAuth({
@@ -18,6 +19,7 @@ const spreadsheetId = process.env.GOOGLE_SHEET_ID;
 // ── Tab names — must match exactly ──────────────────────────────────────────
 const USERS_TAB = "Users"; // your Users tab
 const ORDERS_TAB = "Orders"; // your Orders tab
+const CHAT_TAB = "Chat"; // your Chat tab
 
 // ── Users ────────────────────────────────────────────────────────────────────
 // Columns: A=ID | B=Name | C=Email | D=Phone
@@ -59,18 +61,53 @@ export async function addUser(uid, name, email, phone) {
   });
 }
 
+// ── Chat leads ───────────────────────────────────────────────────────────────
+// Columns: A=ID | B=Name | C=Email | D=Created at
+
+async function getChatLeads() {
+  const res = await sheets.spreadsheets.values.get({
+    spreadsheetId,
+    range: `${CHAT_TAB}!A:D`,
+  });
+  return res.data.values || [];
+}
+
+export async function hasChatLead(email) {
+  const target = String(email || "")
+    .trim()
+    .toLowerCase();
+
+  if (!target) return false;
+
+  const rows = await getChatLeads();
+  // Row 1 is the header. Email is column C -> index 2.
+  return rows
+    .slice(1)
+    .some(
+      (row) =>
+        String(row[2] || "")
+          .trim()
+          .toLowerCase() === target,
+    );
+}
+
 // Chat leads are written as raw text so user input can never be interpreted
 // as a spreadsheet formula.
 export async function addChatLead({ name, email }) {
+  const id = `CHAT-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+  const createdAt = new Date().toISOString();
+
   await sheets.spreadsheets.values.append({
     spreadsheetId,
-    range: `${USERS_TAB}!A:D`,
+    range: `${CHAT_TAB}!A:D`,
     valueInputOption: "RAW",
     insertDataOption: "INSERT_ROWS",
     requestBody: {
-      values: [[`chat-lead-${Date.now()}`, name, email, "N/A"]],
+      values: [[id, name, email, createdAt]],
     },
   });
+
+  return id;
 }
 
 // ── Orders ───────────────────────────────────────────────────────────────────
