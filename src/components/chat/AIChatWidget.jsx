@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   Loader2,
@@ -34,7 +34,7 @@ const QUICK_PROMPTS = [
   },
 ];
 
-const ASK_ME_LABELS = ["Ask me", "Need EA help?", "Ask me anything"];
+const ASK_ME_LABELS = ["Ask me", "Need EA help?", "Diamond AI ready"];
 
 function createMessageId() {
   try {
@@ -246,9 +246,10 @@ function DraggableRobotCharacter({
   isThinking,
   bubbleText,
   showBubble,
+  pos,
+  onPositionChange,
   onToggleOpen,
 }) {
-  const [pos, setPos] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const dragRef = useRef(null);
   const movedRef = useRef(false);
@@ -282,8 +283,8 @@ function DraggableRobotCharacter({
       movedRef.current = true;
     }
 
-    const width = robotRef.current?.offsetWidth || 88;
-    const height = robotRef.current?.offsetHeight || 116;
+    const width = robotRef.current?.offsetWidth || 104;
+    const height = robotRef.current?.offsetHeight || 132;
     const maxX = Math.max(12, window.innerWidth - width - 12);
     const maxY = Math.max(12, window.innerHeight - height - 12);
 
@@ -296,12 +297,15 @@ function DraggableRobotCharacter({
       Math.max(12, event.clientY - dragRef.current.offsetY),
     );
 
-    setPos({ x: nextX, y: nextY });
+    onPositionChange({ x: nextX, y: nextY });
   };
 
   const finishDrag = (event) => {
     if (!dragRef.current) return;
-    if (event?.pointerId !== undefined && event.pointerId !== dragRef.current.pointerId) {
+    if (
+      event?.pointerId !== undefined &&
+      event.pointerId !== dragRef.current.pointerId
+    ) {
       return;
     }
     dragRef.current = null;
@@ -331,7 +335,9 @@ function DraggableRobotCharacter({
       onClick={handleClick}
       role="button"
       tabIndex={0}
-      aria-label={isOpen ? "Close BlackDiamond robot chat" : "Open BlackDiamond robot chat"}
+      aria-label={
+        isOpen ? "Close BlackDiamond robot chat" : "Open BlackDiamond robot chat"
+      }
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -339,213 +345,328 @@ function DraggableRobotCharacter({
         }
       }}
       className={`fixed bottom-5 right-4 z-[9999] select-none touch-none sm:right-6 ${
-        isDragging ? "cursor-grabbing" : "cursor-grab"
-      }`}
+        isDragging ? "cursor-grabbing scale-105" : "cursor-grab"
+      } transition-transform duration-150`}
     >
       <style jsx>{`
-        @keyframes bdRobotFloat {
+        @keyframes bdRobotWalkBob {
           0%,
           100% {
-            transform: translateY(0px);
+            transform: translateY(0px) rotate(0deg);
           }
-          50% {
-            transform: translateY(-5px);
+          25% {
+            transform: translateY(-4px) rotate(-1.6deg);
+          }
+          75% {
+            transform: translateY(-4px) rotate(1.6deg);
           }
         }
-        @keyframes bdEyeBlink {
+        @keyframes bdHeadNod {
           0%,
-          90%,
+          100% {
+            transform: rotate(0deg) translateY(0px);
+          }
+          30% {
+            transform: rotate(-5deg) translateY(-1.5px);
+          }
+          70% {
+            transform: rotate(5deg) translateY(-1px);
+          }
+        }
+        @keyframes bdEyeBlinkBig {
+          0%,
+          86%,
           100% {
             transform: scaleY(1);
           }
-          95% {
-            transform: scaleY(0.12);
+          90%,
+          94% {
+            transform: scaleY(0.08);
           }
         }
-        @keyframes bdThinkArm {
+        @keyframes bdThinkArmPro {
           0%,
           100% {
-            transform: rotate(-42deg) translateY(-6px);
+            transform: rotate(-48deg) translate(-4px, -9px);
           }
           50% {
-            transform: rotate(-52deg) translateY(-9px);
+            transform: rotate(-58deg) translate(-6px, -12px);
           }
         }
-        @keyframes bdWaveArm {
+        @keyframes bdWaveArmPro {
           0%,
           100% {
-            transform: rotate(0deg);
+            transform: rotate(-10deg);
           }
           50% {
-            transform: rotate(-28deg) translateY(-4px);
+            transform: rotate(-42deg) translateY(-4px);
           }
         }
-        @keyframes bdLegWalk {
+        @keyframes bdLegStepL {
           0%,
           100% {
-            transform: translateY(0px);
+            transform: translate(0px, 0px) rotate(0deg);
           }
           50% {
-            transform: translateY(-2.5px);
+            transform: translate(-2px, -4px) rotate(-8deg);
           }
         }
-        @keyframes bdBubblePop {
+        @keyframes bdLegStepR {
+          0%,
+          100% {
+            transform: translate(0px, 0px) rotate(0deg);
+          }
+          50% {
+            transform: translate(2px, -4px) rotate(8deg);
+          }
+        }
+        @keyframes bdDiamondSpin {
+          0%,
+          100% {
+            transform: scale(1);
+            opacity: 0.9;
+          }
+          50% {
+            transform: scale(1.18);
+            opacity: 1;
+          }
+        }
+        @keyframes bdBubbleFloat {
           0% {
             opacity: 0;
             transform: translate(-50%, 6px) scale(0.92);
           }
-          15%,
-          85% {
+          18%,
+          82% {
             opacity: 1;
             transform: translate(-50%, 0px) scale(1);
           }
           100% {
             opacity: 0;
-            transform: translate(-50%, -4px) scale(0.95);
+            transform: translate(-50%, -5px) scale(0.95);
           }
         }
-        .bd-robot-float {
-          animation: bdRobotFloat 3.4s ease-in-out infinite;
+        .bd-robot-walk {
+          animation: bdRobotWalkBob 3.2s ease-in-out infinite;
         }
-        .bd-robot-eye {
+        .bd-head-nod {
+          transform-box: fill-box;
+          transform-origin: bottom center;
+          animation: bdHeadNod 4.8s ease-in-out infinite;
+        }
+        .bd-eye-big {
           transform-box: fill-box;
           transform-origin: center;
-          animation: bdEyeBlink 4.2s ease-in-out infinite;
+          animation: bdEyeBlinkBig 5s ease-in-out infinite;
         }
-        .bd-robot-arm-think {
+        .bd-arm-think {
           transform-box: fill-box;
           transform-origin: top center;
-          animation: bdThinkArm 2.2s ease-in-out infinite;
+          animation: bdThinkArmPro 2.4s ease-in-out infinite;
         }
-        .bd-robot-arm-wave {
+        .bd-arm-wave {
           transform-box: fill-box;
           transform-origin: top center;
-          animation: bdWaveArm 1.1s ease-in-out infinite;
+          animation: bdWaveArmPro 0.95s ease-in-out infinite;
         }
-        .bd-robot-leg-l {
-          animation: bdLegWalk 2.6s ease-in-out infinite;
+        .bd-leg-l {
+          transform-box: fill-box;
+          transform-origin: top center;
+          animation: bdLegStepL 1.8s ease-in-out infinite;
         }
-        .bd-robot-leg-r {
-          animation: bdLegWalk 2.6s ease-in-out 1.3s infinite;
+        .bd-leg-r {
+          transform-box: fill-box;
+          transform-origin: top center;
+          animation: bdLegStepR 1.8s ease-in-out 0.9s infinite;
+        }
+        .bd-diamond-pulse {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: bdDiamondSpin 2.6s ease-in-out infinite;
         }
         .bd-ask-bubble {
-          animation: bdBubblePop 4.2s ease-in-out infinite;
+          animation: bdBubbleFloat 4.4s ease-in-out infinite;
         }
       `}</style>
 
-      {/* Floating "Ask me" / "Thinking..." Bubble Above Head */}
+      {/* Floating "Ask me" / "Thinking..." Bubble */}
       {(showBubble || isThinking) && (
         <div
-          className={`pointer-events-none absolute -top-9 left-1/2 whitespace-nowrap rounded-full border border-amber-400/70 bg-[#0B0B10]/95 px-3 py-1 text-[11px] font-extrabold tracking-wide text-amber-300 shadow-[0_0_18px_rgba(245,158,11,0.35)] ${
+          className={`pointer-events-none absolute -top-10 left-1/2 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-300/75 bg-[#0B0B10]/95 px-3.5 py-1 text-[11px] font-black tracking-wide text-amber-300 shadow-[0_0_22px_rgba(245,158,11,0.42)] ${
             isThinking ? "opacity-100 -translate-x-1/2" : "bd-ask-bubble"
           }`}
         >
-          {isThinking ? "Thinking..." : bubbleText}
+          <span className="inline-block h-2 w-2 rotate-45 bg-amber-400" />
+          <span>{isThinking ? "Thinking..." : bubbleText}</span>
         </div>
       )}
 
-      {/* Full Robot Body (Head, Blinking Round Eyes, Torso, Arm, Legs) */}
-      <div className="bd-robot-float drop-shadow-[0_10px_24px_rgba(245,158,11,0.28)]">
+      {/* Stylish Diamond-Themed Robot */}
+      <div className="bd-robot-walk relative drop-shadow-[0_14px_28px_rgba(245,158,11,0.34)]">
         <svg
-          width="88"
-          height="112"
-          viewBox="0 0 88 112"
+          width="104"
+          height="130"
+          viewBox="0 0 104 130"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
           <defs>
-            <linearGradient id="bdGoldGrad" x1="0" y1="0" x2="88" y2="112">
-              <stop offset="0%" stopColor="#fde68a" />
-              <stop offset="50%" stopColor="#f59e0b" />
+            <linearGradient id="bdGoldLuxury" x1="0" y1="0" x2="104" y2="130">
+              <stop offset="0%" stopColor="#fef08a" />
+              <stop offset="45%" stopColor="#f59e0b" />
               <stop offset="100%" stopColor="#b45309" />
             </linearGradient>
-            <linearGradient id="bdDarkShell" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1c1917" />
-              <stop offset="100%" stopColor="#09090b" />
+            <linearGradient id="bdObsidian" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#1e1b18" />
+              <stop offset="100%" stopColor="#070709" />
             </linearGradient>
+            <radialGradient id="bdEyeGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#fef9c3" />
+              <stop offset="65%" stopColor="#fbbf24" />
+              <stop offset="100%" stopColor="#d97706" />
+            </radialGradient>
           </defs>
 
-          {/* Antenna */}
-          <line x1="44" y1="6" x2="44" y2="17" stroke="url(#bdGoldGrad)" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="44" cy="6" r="4" fill="#fbbf24" />
+          {/* Soft Ground Shadow */}
+          <ellipse cx="52" cy="123" rx="26" ry="4.5" fill="#f59e0b" fillOpacity="0.22" />
 
-          {/* Robot Head */}
-          <rect
-            x="20"
-            y="17"
-            width="48"
-            height="34"
-            rx="14"
-            fill="url(#bdDarkShell)"
-            stroke="url(#bdGoldGrad)"
+          {/* Head Group (Nods & Blinks) */}
+          <g className="bd-head-nod">
+            {/* Diamond Antenna */}
+            <line x1="52" y1="13" x2="52" y2="23" stroke="url(#bdGoldLuxury)" strokeWidth="3" strokeLinecap="round" />
+            <polygon
+              className="bd-diamond-pulse"
+              points="52,3 59,10 52,17 45,10"
+              fill="url(#bdGoldLuxury)"
+              stroke="#fef9c3"
+              strokeWidth="1.2"
+            />
+
+            {/* Head Shell */}
+            <rect
+              x="21"
+              y="23"
+              width="62"
+              height="40"
+              rx="17"
+              fill="url(#bdObsidian)"
+              stroke="url(#bdGoldLuxury)"
+              strokeWidth="2.5"
+            />
+
+            {/* Ear Trim */}
+            <rect x="16" y="36" width="5" height="14" rx="2.5" fill="url(#bdGoldLuxury)" />
+            <rect x="83" y="36" width="5" height="14" rx="2.5" fill="url(#bdGoldLuxury)" />
+
+            {/* Big Round Blinking Eyes */}
+            <g className="bd-eye-big">
+              <circle cx="38.5" cy="43" r="8.8" fill="#09090b" stroke="#fbbf24" strokeWidth="1.8" />
+              <circle cx="38.5" cy="43" r="6.8" fill="url(#bdEyeGlow)" />
+              <circle cx="41.2" cy="40.2" r="2.3" fill="#ffffff" />
+            </g>
+
+            <g className="bd-eye-big">
+              <circle cx="65.5" cy="43" r="8.8" fill="#09090b" stroke="#fbbf24" strokeWidth="1.8" />
+              <circle cx="65.5" cy="43" r="6.8" fill="url(#bdEyeGlow)" />
+              <circle cx="68.2" cy="40.2" r="2.3" fill="#ffffff" />
+            </g>
+
+            {/* Sleek Smile Visor Line */}
+            <path
+              d="M46 55.5 Q52 59 58 55.5"
+              stroke="#fbbf24"
+              strokeWidth="2"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </g>
+
+          {/* Neck */}
+          <rect x="44" y="63" width="16" height="7" rx="3" fill="url(#bdGoldLuxury)" />
+
+          {/* Torso */}
+          <path
+            d="M27 74 C27 70 31 69 35 69 L69 69 C73 69 77 70 77 74 L73 97 C72 100 69 101 66 101 L38 101 C35 101 32 100 31 97 Z"
+            fill="url(#bdObsidian)"
+            stroke="url(#bdGoldLuxury)"
             strokeWidth="2.4"
           />
 
-          {/* Round Blinking Eyes */}
-          <circle className="bd-robot-eye" cx="34.5" cy="34" r="5.5" fill="#fbbf24" />
-          <circle className="bd-robot-eye" cx="53.5" cy="34" r="5.5" fill="#fbbf24" />
-          <circle cx="36" cy="32.3" r="1.7" fill="#fffbeb" />
-          <circle cx="55" cy="32.3" r="1.7" fill="#fffbeb" />
-
-          {/* Neck */}
-          <rect x="38" y="51" width="12" height="6" rx="2" fill="#d97706" />
-
-          {/* Robot Torso */}
-          <rect
-            x="24"
-            y="57"
-            width="40"
-            height="28"
-            rx="10"
-            fill="url(#bdDarkShell)"
-            stroke="url(#bdGoldGrad)"
-            strokeWidth="2.2"
+          {/* Glowing Diamond Chest Emblem */}
+          <polygon
+            className="bd-diamond-pulse"
+            points="52,74 62,85 52,96 42,85"
+            fill="#f59e0b"
+            fillOpacity="0.24"
+            stroke="url(#bdGoldLuxury)"
+            strokeWidth="2"
           />
-          {/* Chest Core */}
-          <circle cx="44" cy="71" r="5.5" fill="#f59e0b" fillOpacity="0.25" stroke="#fbbf24" strokeWidth="1.6" />
-          <circle cx="44" cy="71" r="2.2" fill="#fde68a" />
+          <polygon points="52,79 57,85 52,91 47,85" fill="#fef08a" />
 
-          {/* Left Arm (Touches Head While Thinking, Waves While Replying) */}
-          <g className={isThinking ? "bd-robot-arm-wave" : "bd-robot-arm-think"}>
+          {/* Left Arm (Thinking on Head / Waving) */}
+          <g className={isThinking ? "bd-arm-wave" : "bd-arm-think"}>
             <rect
-              x="11"
-              y="60"
-              width="10"
-              height="22"
-              rx="5"
-              fill="url(#bdDarkShell)"
-              stroke="url(#bdGoldGrad)"
-              strokeWidth="2"
+              x="12"
+              y="72"
+              width="11"
+              height="24"
+              rx="5.5"
+              fill="url(#bdObsidian)"
+              stroke="url(#bdGoldLuxury)"
+              strokeWidth="2.1"
             />
-            <circle cx="16" cy="83" r="4.5" fill="#fbbf24" />
+            <circle cx="17.5" cy="98" r="5" fill="url(#bdGoldLuxury)" />
           </g>
 
-          {/* Right Arm */}
-          <g>
+          {/* Right Arm (Subtle Swing) */}
+          <g className="bd-leg-l">
             <rect
-              x="67"
-              y="60"
-              width="10"
-              height="22"
-              rx="5"
-              fill="url(#bdDarkShell)"
-              stroke="url(#bdGoldGrad)"
-              strokeWidth="2"
+              x="81"
+              y="72"
+              width="11"
+              height="24"
+              rx="5.5"
+              fill="url(#bdObsidian)"
+              stroke="url(#bdGoldLuxury)"
+              strokeWidth="2.1"
             />
-            <circle cx="72" cy="83" r="4.5" fill="#fbbf24" />
+            <circle cx="86.5" cy="98" r="5" fill="url(#bdGoldLuxury)" />
           </g>
 
-          {/* Left Leg */}
-          <g className="bd-robot-leg-l">
-            <rect x="31" y="85" width="8" height="16" rx="4" fill="#27272a" stroke="#f59e0b" strokeWidth="1.6" />
-            <rect x="28" y="99" width="14" height="7" rx="3.5" fill="url(#bdGoldGrad)" />
+          {/* Stylish Walking Legs */}
+          <g className="bd-leg-l">
+            <rect
+              x="35"
+              y="101"
+              width="10"
+              height="16"
+              rx="5"
+              fill="#18181b"
+              stroke="url(#bdGoldLuxury)"
+              strokeWidth="1.9"
+            />
+            <path
+              d="M30 116 L47 116 C49.5 116 51 118 51 120.5 L30 120.5 Z"
+              fill="url(#bdGoldLuxury)"
+            />
           </g>
 
-          {/* Right Leg */}
-          <g className="bd-robot-leg-r">
-            <rect x="49" y="85" width="8" height="16" rx="4" fill="#27272a" stroke="#f59e0b" strokeWidth="1.6" />
-            <rect x="46" y="99" width="14" height="7" rx="3.5" fill="url(#bdGoldGrad)" />
+          <g className="bd-leg-r">
+            <rect
+              x="59"
+              y="101"
+              width="10"
+              height="16"
+              rx="5"
+              fill="#18181b"
+              stroke="url(#bdGoldLuxury)"
+              strokeWidth="1.9"
+            />
+            <path
+              d="M53 116 L70 116 C72.5 116 74 118 74 120.5 L53 120.5 Z"
+              fill="url(#bdGoldLuxury)"
+            />
           </g>
         </svg>
       </div>
@@ -575,6 +696,7 @@ const LEAD_FIELDS = [
 
 export default function AIChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
+  const [robotPos, setRobotPos] = useState(null);
   const [session, setSession] = useState(null);
   const [leadForm, setLeadForm] = useState({ name: "", email: "" });
   const [leadErrors, setLeadErrors] = useState({});
@@ -605,7 +727,7 @@ export default function AIChatWidget() {
     const interval = setInterval(() => {
       setBubbleIndex((prev) => (prev + 1) % ASK_ME_LABELS.length);
       setShowBubble(true);
-    }, 6500);
+    }, 6200);
 
     return () => clearInterval(interval);
   }, [isOpen, isLoading]);
@@ -687,6 +809,21 @@ export default function AIChatWidget() {
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
   }, [input, isOpen, session]);
+
+  const panelStyle = useMemo(() => {
+    if (!robotPos || typeof window === "undefined") return undefined;
+    const panelW = Math.min(400, window.innerWidth - 24);
+    const panelH = Math.min(580, window.innerHeight * 0.68);
+    const left = Math.min(
+      Math.max(12, window.innerWidth - panelW - 16),
+      Math.max(12, robotPos.x + 104 - panelW),
+    );
+    const preferAbove = robotPos.y - panelH - 14 >= 12;
+    const top = preferAbove
+      ? robotPos.y - panelH - 14
+      : Math.min(window.innerHeight - panelH - 12, robotPos.y + 140);
+    return { left: `${left}px`, top: `${top}px`, right: "auto", bottom: "auto" };
+  }, [robotPos]);
 
   const handleLeadChange = (field) => (event) => {
     const value = event.target.value;
@@ -945,6 +1082,8 @@ export default function AIChatWidget() {
         isThinking={isLoading || isStarting}
         bubbleText={ASK_ME_LABELS[bubbleIndex]}
         showBubble={showBubble}
+        pos={robotPos}
+        onPositionChange={setRobotPos}
         onToggleOpen={() => setIsOpen((prev) => !prev)}
       />
 
@@ -952,13 +1091,14 @@ export default function AIChatWidget() {
         <section
           role="dialog"
           aria-label="BlackDiamond support chat"
-          className="bd-chat-panel fixed bottom-[8.75rem] right-3 z-[9999] flex h-[min(68dvh,580px)] max-h-[calc(100dvh-10rem)] w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-[24px] animate-in fade-in slide-in-from-bottom-2 duration-200 sm:right-5 sm:w-[400px]"
+          style={panelStyle}
+          className="bd-chat-panel fixed bottom-[9.25rem] right-3 z-[9999] flex h-[min(68dvh,580px)] max-h-[calc(100dvh-10.5rem)] w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-[24px] border border-amber-400/35 bg-white/95 shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur-2xl animate-in fade-in slide-in-from-bottom-2 duration-200 dark:bg-[#0B0B10]/95 sm:right-5 sm:w-[400px]"
         >
-          {/* Top accent line */}
-          <div className="pointer-events-none absolute inset-x-6 top-0 z-10 h-[1.5px] bg-gradient-to-r from-transparent via-sky-500/90 to-transparent dark:via-[#fbbf24]/90" />
+          {/* Top diamond-gold accent line */}
+          <div className="pointer-events-none absolute inset-x-6 top-0 z-10 h-[1.5px] bg-gradient-to-r from-transparent via-amber-400/90 to-transparent" />
 
           {/* Header */}
-          <div className="bd-chat-header relative flex shrink-0 items-center gap-3 px-4 py-3.5 backdrop-blur-xl">
+          <div className="bd-chat-header relative flex shrink-0 items-center gap-3 border-b border-amber-500/20 px-4 py-3.5 backdrop-blur-xl">
             <div className="relative shrink-0">
               <BotAvatar />
               <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
@@ -971,7 +1111,7 @@ export default function AIChatWidget() {
               <p className="truncate text-[14px] font-extrabold tracking-wide text-slate-900 dark:text-white">
                 BlackDiamond Assistant
               </p>
-              <p className="mt-0.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-sky-700 dark:text-amber-300/90">
+              <p className="mt-0.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-300/90">
                 <span className="normal-case tracking-normal text-emerald-600 dark:text-emerald-400">
                   {isLoading ? "Thinking..." : "Online"}
                 </span>
@@ -985,7 +1125,7 @@ export default function AIChatWidget() {
                   onClick={handleReset}
                   aria-label="Start a new chat"
                   title="New chat"
-                  className="bd-chat-icon-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg"
+                  className="bd-chat-icon-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-amber-500/25 text-amber-700 transition hover:bg-amber-400/20 dark:text-amber-300"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                 </button>
@@ -995,7 +1135,7 @@ export default function AIChatWidget() {
                 onClick={() => setIsOpen(false)}
                 aria-label="Close chat"
                 title="Close chat"
-                className="bd-chat-icon-btn bd-chat-close-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg"
+                className="bd-chat-icon-btn bd-chat-close-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-amber-500/25 text-amber-700 transition hover:bg-amber-400/20 dark:text-amber-300"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1004,7 +1144,7 @@ export default function AIChatWidget() {
 
           {!session ? (
             <div className="bd-chat-scroll min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
-              <div className="mb-3 rounded-2xl border border-sky-200/80 bg-sky-50/80 px-3.5 py-3 dark:border-amber-500/25 dark:bg-amber-500/[0.06]">
+              <div className="mb-3 rounded-2xl border border-amber-500/25 bg-amber-500/[0.07] px-3.5 py-3">
                 <p className="text-[13px] font-extrabold text-slate-900 dark:text-white">
                   Start a conversation
                 </p>
@@ -1022,7 +1162,7 @@ export default function AIChatWidget() {
                     <div key={field.key}>
                       <label
                         htmlFor={`bd-chat-${field.key}`}
-                        className="mb-1 block text-[10.5px] font-bold uppercase tracking-[0.14em] text-sky-700 dark:text-amber-300"
+                        className="mb-1 block text-[10.5px] font-bold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300"
                       >
                         {field.label}
                       </label>
@@ -1040,7 +1180,7 @@ export default function AIChatWidget() {
                         placeholder={field.placeholder}
                         aria-invalid={Boolean(fieldError)}
                         aria-describedby={fieldError ? errorId : undefined}
-                        className="bd-chat-input w-full rounded-xl px-3 py-2.5 text-[13px] text-slate-900 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-zinc-500"
+                        className="bd-chat-input w-full rounded-xl border border-amber-500/30 bg-white/80 px-3 py-2.5 text-[13px] text-slate-900 outline-none placeholder:text-slate-400 focus:border-amber-400 dark:bg-black/40 dark:text-white dark:placeholder:text-zinc-500"
                       />
                       {fieldError && (
                         <p
@@ -1057,7 +1197,7 @@ export default function AIChatWidget() {
                 {leadError && (
                   <div
                     role="alert"
-                    className="bd-chat-error flex items-start gap-2 rounded-xl px-3 py-2.5 text-[12px] leading-relaxed"
+                    className="bd-chat-error flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-[12px] leading-relaxed text-rose-700 dark:text-rose-300"
                   >
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                     <span>{leadError}</span>
@@ -1067,7 +1207,7 @@ export default function AIChatWidget() {
                 <button
                   type="submit"
                   disabled={isStarting}
-                  className="bd-chat-send flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-[13px] font-extrabold disabled:cursor-not-allowed"
+                  className="bd-chat-send flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 text-[13px] font-extrabold text-black shadow-[0_0_20px_rgba(245,158,11,0.35)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isStarting ? (
                     <>
@@ -1089,7 +1229,7 @@ export default function AIChatWidget() {
                   href="/privacy-policy"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold text-sky-700 underline underline-offset-2 dark:text-amber-300"
+                  className="font-semibold text-amber-700 underline underline-offset-2 dark:text-amber-300"
                 >
                   Privacy Policy
                 </a>
@@ -1119,12 +1259,12 @@ export default function AIChatWidget() {
                       <div
                         className={`max-w-[85%] break-words rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
                           isUser
-                            ? "bd-chat-user-bubble rounded-br-md"
-                            : "bd-chat-assistant-bubble rounded-bl-md"
+                            ? "bd-chat-user-bubble rounded-br-md bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 text-black"
+                            : "bd-chat-assistant-bubble rounded-bl-md border border-amber-500/20 bg-slate-100/90 text-slate-900 dark:bg-white/[0.05] dark:text-zinc-100"
                         }`}
                       >
                         {isUser ? (
-                          <p className="whitespace-pre-wrap font-medium">
+                          <p className="whitespace-pre-wrap font-semibold">
                             {message.content}
                           </p>
                         ) : (
@@ -1142,7 +1282,7 @@ export default function AIChatWidget() {
                         key={prompt.label}
                         type="button"
                         onClick={() => sendMessage(prompt.prompt)}
-                        className="bd-chat-chip cursor-pointer rounded-full px-3 py-1.5 text-[11.5px] font-bold"
+                        className="bd-chat-chip cursor-pointer rounded-full border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-[11.5px] font-bold text-amber-800 transition hover:bg-amber-400 hover:text-black dark:text-amber-300"
                       >
                         {prompt.label}
                       </button>
@@ -1156,11 +1296,11 @@ export default function AIChatWidget() {
                     <div
                       role="status"
                       aria-label="Assistant is typing"
-                      className="bd-chat-assistant-bubble flex items-center gap-1.5 rounded-2xl rounded-bl-md px-4 py-3.5"
+                      className="bd-chat-assistant-bubble flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-amber-500/20 bg-white/[0.05] px-4 py-3.5"
                     >
-                      <span className="bd-chat-dot" />
-                      <span className="bd-chat-dot" />
-                      <span className="bd-chat-dot" />
+                      <span className="h-2 w-2 animate-bounce rounded-full bg-amber-400 [animation-delay:-0.2s]" />
+                      <span className="h-2 w-2 animate-bounce rounded-full bg-amber-400 [animation-delay:-0.1s]" />
+                      <span className="h-2 w-2 animate-bounce rounded-full bg-amber-400" />
                     </div>
                   </div>
                 )}
@@ -1168,7 +1308,7 @@ export default function AIChatWidget() {
                 {error && (
                   <div className="bd-chat-message-in flex items-end gap-2">
                     <BotAvatar compact />
-                    <div className="bd-chat-error max-w-[85%] rounded-2xl rounded-bl-md px-3.5 py-2.5 text-[12.5px] leading-relaxed">
+                    <div className="bd-chat-error max-w-[85%] rounded-2xl rounded-bl-md border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-rose-700 dark:text-rose-300">
                       <div className="flex items-start gap-2">
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                         <div className="space-y-2">
@@ -1192,9 +1332,9 @@ export default function AIChatWidget() {
               </div>
 
               {/* Composer */}
-              <div className="bd-chat-composer shrink-0 border-t border-slate-200/80 px-3.5 pb-3 pt-3 dark:border-amber-500/20">
+              <div className="bd-chat-composer shrink-0 border-t border-amber-500/20 px-3.5 pb-3 pt-3">
                 <form onSubmit={handleSubmit} className="flex items-end gap-2">
-                  <div className="bd-chat-input flex min-w-0 flex-1 items-end rounded-2xl px-3 py-1">
+                  <div className="bd-chat-input flex min-w-0 flex-1 items-end rounded-2xl border border-amber-500/30 bg-white/80 px-3 py-1 focus-within:border-amber-400 dark:bg-black/40">
                     <textarea
                       ref={inputRef}
                       rows={1}
@@ -1212,7 +1352,7 @@ export default function AIChatWidget() {
                     disabled={!canSubmit}
                     aria-label="Send message"
                     title="Send message"
-                    className="bd-chat-send flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl disabled:cursor-not-allowed"
+                    className="bd-chat-send flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 text-black shadow-[0_0_16px_rgba(245,158,11,0.35)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <SendHorizontal className="h-4 w-4" />
                   </button>
