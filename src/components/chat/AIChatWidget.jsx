@@ -34,7 +34,7 @@ const QUICK_PROMPTS = [
   },
 ];
 
-const ASK_ME_LABELS = ["Ask me", "BlackDiamond AI", "Need EA help?"];
+const ASK_ME_LABELS = ["Ask me", "Need EA help?", "BlackDiamond AI"];
 
 function createMessageId() {
   try {
@@ -241,7 +241,7 @@ function BotAvatar({ compact = false }) {
   );
 }
 
-function DraggableDiamondBot({
+function DraggableCrystalDiamondBot({
   isOpen,
   isThinking,
   bubbleText,
@@ -283,8 +283,8 @@ function DraggableDiamondBot({
       movedRef.current = true;
     }
 
-    const width = botRef.current?.offsetWidth || 112;
-    const height = botRef.current?.offsetHeight || 118;
+    const width = botRef.current?.offsetWidth || 96;
+    const height = botRef.current?.offsetHeight || 96;
     const maxX = Math.max(12, window.innerWidth - width - 12);
     const maxY = Math.max(12, window.innerHeight - height - 12);
 
@@ -349,84 +349,47 @@ function DraggableDiamondBot({
       } transition-transform duration-150`}
     >
       <style jsx>{`
-        @keyframes bdBotHover {
+        @keyframes bdDiamondBounce {
           0%,
           100% {
             transform: translateY(0px);
           }
           50% {
-            transform: translateY(-6px);
+            transform: translateY(-10px);
           }
         }
-        @keyframes bdFacetShine {
+        @keyframes bdDiamondSpin3D {
+          0% {
+            transform: perspective(420px) rotateY(0deg);
+          }
+          50% {
+            transform: perspective(420px) rotateY(180deg);
+          }
+          100% {
+            transform: perspective(420px) rotateY(360deg);
+          }
+        }
+        @keyframes bdEyeBlinkRound {
+          0%,
+          86%,
+          100% {
+            transform: scaleY(1);
+          }
+          90%,
+          94% {
+            transform: scaleY(0.12);
+          }
+        }
+        @keyframes bdFacetSparkle {
           0%,
           100% {
-            opacity: 0.25;
+            opacity: 0.2;
           }
           50% {
             opacity: 0.95;
           }
         }
-        @keyframes bdBlink {
-          0%,
-          88%,
-          100% {
-            transform: scaleY(1);
-          }
-          92%,
-          96% {
-            transform: scaleY(0.1);
-          }
-        }
-        /* Two-jointed scratch animation (shoulder + elbow) */
-        @keyframes bdUpperScratch {
-          0%,
-          100% {
-            transform: rotate(-28deg);
-          }
-          50% {
-            transform: rotate(-42deg);
-          }
-        }
-        @keyframes bdForearmScratch {
-          0%,
-          100% {
-            transform: rotate(-68deg);
-          }
-          50% {
-            transform: rotate(-92deg);
-          }
-        }
-        /* Active reply wave using both joints */
-        @keyframes bdUpperWave {
-          0%,
-          100% {
-            transform: rotate(-16deg);
-          }
-          50% {
-            transform: rotate(-54deg);
-          }
-        }
-        @keyframes bdForearmWave {
-          0%,
-          100% {
-            transform: rotate(-18deg);
-          }
-          50% {
-            transform: rotate(22deg);
-          }
-        }
-        /* Subtle right arm balance */
-        @keyframes bdRightArmIdle {
-          0%,
-          100% {
-            transform: rotate(6deg);
-          }
-          50% {
-            transform: rotate(15deg);
-          }
-        }
-        @keyframes bdBubbleReveal {
+        @keyframes bdBubbleFloat {
           0% {
             opacity: 0;
             transform: translate(-50%, 6px) scale(0.94);
@@ -441,54 +404,34 @@ function DraggableDiamondBot({
             transform: translate(-50%, -4px) scale(0.95);
           }
         }
-        .bd-bot-hover {
-          animation: bdBotHover 3.6s ease-in-out infinite;
+        .bd-diamond-bounce {
+          animation: bdDiamondBounce 2.6s ease-in-out infinite;
         }
-        .bd-shine-a {
-          animation: bdFacetShine 2.8s ease-in-out infinite;
+        .bd-diamond-spin {
+          transform-style: preserve-3d;
+          animation: bdDiamondSpin3D 7.5s ease-in-out infinite;
         }
-        .bd-shine-b {
-          animation: bdFacetShine 2.8s ease-in-out 1.4s infinite;
+        .bd-diamond-spin-fast {
+          transform-style: preserve-3d;
+          animation: bdDiamondSpin3D 2.6s ease-in-out infinite;
         }
-        .bd-eye {
+        .bd-eye-round {
           transform-box: fill-box;
           transform-origin: center;
-          animation: bdBlink 4.8s ease-in-out infinite;
+          animation: bdEyeBlinkRound 4.6s ease-in-out infinite;
         }
-        .bd-upper-scratch {
-          transform-box: fill-box;
-          transform-origin: 50% 15%;
-          animation: bdUpperScratch 2.1s ease-in-out infinite;
-        }
-        .bd-forearm-scratch {
-          transform-box: fill-box;
-          transform-origin: 50% 14%;
-          animation: bdForearmScratch 1.05s ease-in-out infinite;
-        }
-        .bd-upper-wave {
-          transform-box: fill-box;
-          transform-origin: 50% 15%;
-          animation: bdUpperWave 1.1s ease-in-out infinite;
-        }
-        .bd-forearm-wave {
-          transform-box: fill-box;
-          transform-origin: 50% 14%;
-          animation: bdForearmWave 1.1s ease-in-out infinite;
-        }
-        .bd-right-arm {
-          transform-box: fill-box;
-          transform-origin: 50% 15%;
-          animation: bdRightArmIdle 3.2s ease-in-out infinite;
+        .bd-sparkle {
+          animation: bdFacetSparkle 2.4s ease-in-out infinite;
         }
         .bd-bubble {
-          animation: bdBubbleReveal 4.4s ease-in-out infinite;
+          animation: bdBubbleFloat 4.4s ease-in-out infinite;
         }
       `}</style>
 
       {/* Floating "Ask me" / "Thinking..." Bubble */}
       {(showBubble || isThinking) && (
         <div
-          className={`pointer-events-none absolute -top-9 left-1/2 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-400/70 bg-[#0B0B10]/95 px-3 py-1 text-[10.5px] font-black tracking-wider text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.35)] ${
+          className={`pointer-events-none absolute -top-10 left-1/2 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-300/75 bg-[#0B0B10]/95 px-3 py-1 text-[10.5px] font-black tracking-wider text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.38)] ${
             isThinking ? "opacity-100 -translate-x-1/2" : "bd-bubble"
           }`}
         >
@@ -497,156 +440,96 @@ function DraggableDiamondBot({
         </div>
       )}
 
-      {/* Diamond Head + Sleek Torso + 2-Joint Arms (No Legs) */}
-      <div className="bd-bot-hover drop-shadow-[0_14px_28px_rgba(245,158,11,0.3)]">
-        <svg
-          width="112"
-          height="118"
-          viewBox="0 0 112 118"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="bdGold" x1="0" y1="0" x2="112" y2="118">
-              <stop offset="0%" stopColor="#fef08a" />
-              <stop offset="48%" stopColor="#f59e0b" />
-              <stop offset="100%" stopColor="#92400e" />
-            </linearGradient>
-            <linearGradient id="bdGlass" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1e1b18" />
-              <stop offset="100%" stopColor="#070709" />
-            </linearGradient>
-            <linearGradient id="bdDiamondFacet" x1="26" y1="8" x2="86" y2="62">
-              <stop offset="0%" stopColor="#fef9c3" stopOpacity="0.45" />
-              <stop offset="50%" stopColor="#f59e0b" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="#09090b" stopOpacity="0.92" />
-            </linearGradient>
-          </defs>
+      {/* Pure Crystal Diamond Bot (Bounce + Rotate + Big Round Eyes) */}
+      <div className="bd-diamond-bounce drop-shadow-[0_14px_28px_rgba(245,158,11,0.36)]">
+        <div className={isThinking ? "bd-diamond-spin-fast" : "bd-diamond-spin"}>
+          <svg
+            width="96"
+            height="92"
+            viewBox="0 0 96 92"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="bdCrystalOuter" x1="8" y1="8" x2="88" y2="86">
+                <stop offset="0%" stopColor="#fef9c3" />
+                <stop offset="35%" stopColor="#fbbf24" />
+                <stop offset="72%" stopColor="#d97706" />
+                <stop offset="100%" stopColor="#fef08a" />
+              </linearGradient>
+              <linearGradient id="bdCrystalBody" x1="48" y1="8" x2="48" y2="86">
+                <stop offset="0%" stopColor="#272013" stopOpacity="0.95" />
+                <stop offset="55%" stopColor="#0e0c0a" stopOpacity="0.96" />
+                <stop offset="100%" stopColor="#452b05" stopOpacity="0.92" />
+              </linearGradient>
+              <radialGradient id="bdEyeSphere" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stopColor="#ffffff" />
+                <stop offset="45%" stopColor="#fde047" />
+                <stop offset="100%" stopColor="#d97706" />
+              </radialGradient>
+            </defs>
 
-          {/* Subtle Base Glow (No Legs) */}
-          <ellipse cx="56" cy="111" rx="28" ry="4.5" fill="#f59e0b" fillOpacity="0.22" />
-
-          {/* Diamond-Shaped Head */}
-          <g>
+            {/* True Brilliant-Cut Diamond Silhouette */}
             <polygon
-              points="56,6 88,33 56,64 24,33"
-              fill="url(#bdGlass)"
-              stroke="url(#bdGold)"
-              strokeWidth="2.4"
+              points="24,10 72,10 90,34 48,85 6,34"
+              fill="url(#bdCrystalBody)"
+              stroke="url(#bdCrystalOuter)"
+              strokeWidth="2.6"
               strokeLinejoin="round"
             />
-            <polygon
-              className="bd-shine-a"
-              points="56,6 88,33 56,33"
-              fill="url(#bdDiamondFacet)"
+
+            {/* Crown & Pavilion Facet Lines */}
+            <polyline
+              points="6,34 90,34"
+              stroke="#fbbf24"
+              strokeOpacity="0.55"
+              strokeWidth="1.4"
             />
+            <polyline
+              points="24,10 34,34 48,85 62,34 72,10"
+              stroke="#fde68a"
+              strokeOpacity="0.35"
+              strokeWidth="1.2"
+              fill="none"
+            />
+            <line
+              x1="48"
+              y1="10"
+              x2="48"
+              y2="34"
+              stroke="#fef9c3"
+              strokeOpacity="0.4"
+              strokeWidth="1.2"
+            />
+
+            {/* Crystal Highlights */}
             <polygon
-              className="bd-shine-b"
-              points="56,6 24,33 56,33"
+              className="bd-sparkle"
+              points="24,10 48,10 34,34 6,34"
               fill="#fef08a"
               fillOpacity="0.16"
             />
-            {/* Sparkle Star on Diamond */}
-            <path
-              className="bd-shine-a"
-              d="M72 18 L74 22 L78 24 L74 26 L72 30 L70 26 L66 24 L70 22 Z"
-              fill="#fef9c3"
+            <polygon
+              className="bd-sparkle"
+              points="72,10 90,34 62,34"
+              fill="#ffffff"
+              fillOpacity="0.12"
             />
 
-            {/* Visor Eyes Inside Diamond */}
-            <g className="bd-eye">
-              <circle cx="46" cy="36" r="4.3" fill="#fbbf24" />
-              <circle cx="47.3" cy="34.7" r="1.4" fill="#ffffff" />
+            {/* Big Round Blinking Eyes */}
+            <g className="bd-eye-round">
+              <circle cx="36.5" cy="34" r="8.2" fill="#09090b" stroke="#fde68a" strokeWidth="1.6" />
+              <circle cx="36.5" cy="34" r="6.4" fill="url(#bdEyeSphere)" />
+              <circle cx="38.8" cy="31.5" r="2.1" fill="#ffffff" />
             </g>
-            <g className="bd-eye">
-              <circle cx="66" cy="36" r="4.3" fill="#fbbf24" />
-              <circle cx="67.3" cy="34.7" r="1.4" fill="#ffffff" />
+            <g className="bd-eye-round">
+              <circle cx="59.5" cy="34" r="8.2" fill="#09090b" stroke="#fde68a" strokeWidth="1.6" />
+              <circle cx="59.5" cy="34" r="6.4" fill="url(#bdEyeSphere)" />
+              <circle cx="61.8" cy="31.5" r="2.1" fill="#ffffff" />
             </g>
-          </g>
-
-          {/* Sleek Torso / Stomach */}
-          <path
-            d="M36 67 L76 67 L71 98 C70 102 66 104 62 104 L50 104 C46 104 42 102 41 98 Z"
-            fill="url(#bdGlass)"
-            stroke="url(#bdGold)"
-            strokeWidth="2.2"
-          />
-          {/* Mini Diamond Core on Chest */}
-          <polygon
-            className="bd-shine-b"
-            points="56,74 64,85 56,96 48,85"
-            fill="#f59e0b"
-            fillOpacity="0.22"
-            stroke="#fbbf24"
-            strokeWidth="1.5"
-          />
-
-          {/* Left Arm: 2 Joints (Shoulder -> Elbow -> Forearm Scratching Head) */}
-          <g
-            transform="translate(35, 72)"
-            className={isThinking ? "bd-upper-wave" : "bd-upper-scratch"}
-          >
-            {/* Upper Arm */}
-            <rect
-              x="-4.5"
-              y="0"
-              width="9"
-              height="16"
-              rx="4.5"
-              fill="url(#bdGlass)"
-              stroke="url(#bdGold)"
-              strokeWidth="1.8"
-            />
-            {/* Elbow Joint */}
-            <circle cx="0" cy="16" r="3.6" fill="#fbbf24" />
-            {/* Forearm (Bends at Elbow) */}
-            <g
-              transform="translate(0, 16)"
-              className={isThinking ? "bd-forearm-wave" : "bd-forearm-scratch"}
-            >
-              <rect
-                x="-4"
-                y="0"
-                width="8"
-                height="16"
-                rx="4"
-                fill="url(#bdGlass)"
-                stroke="url(#bdGold)"
-                strokeWidth="1.8"
-              />
-              <circle cx="0" cy="17" r="3.5" fill="#fef08a" />
-            </g>
-          </g>
-
-          {/* Right Arm: 2 Joints (Shoulder -> Elbow -> Forearm) */}
-          <g transform="translate(77, 72)" className="bd-right-arm">
-            <rect
-              x="-4.5"
-              y="0"
-              width="9"
-              height="16"
-              rx="4.5"
-              fill="url(#bdGlass)"
-              stroke="url(#bdGold)"
-              strokeWidth="1.8"
-            />
-            <circle cx="0" cy="16" r="3.6" fill="#fbbf24" />
-            <g transform="translate(0, 16)">
-              <rect
-                x="-4"
-                y="0"
-                width="8"
-                height="16"
-                rx="4"
-                fill="url(#bdGlass)"
-                stroke="url(#bdGold)"
-                strokeWidth="1.8"
-              />
-              <circle cx="0" cy="17" r="3.5" fill="#fbbf24" />
-            </g>
-          </g>
-        </svg>
+          </svg>
+        </div>
       </div>
     </div>
   );
@@ -694,7 +577,7 @@ export default function AIChatWidget() {
   const requestSeqRef = useRef(0);
   const loadingRef = useRef(false);
 
-  // Periodically float "Ask me" above the diamond bot when idle.
+  // Periodically float "Ask me" above the crystal diamond bot when idle.
   useEffect(() => {
     if (isOpen || isLoading) {
       setShowBubble(false);
@@ -794,12 +677,12 @@ export default function AIChatWidget() {
     const panelH = Math.min(580, window.innerHeight * 0.68);
     const left = Math.min(
       Math.max(12, window.innerWidth - panelW - 16),
-      Math.max(12, botPos.x + 112 - panelW),
+      Math.max(12, botPos.x + 96 - panelW),
     );
     const preferAbove = botPos.y - panelH - 14 >= 12;
     const top = preferAbove
       ? botPos.y - panelH - 14
-      : Math.min(window.innerHeight - panelH - 12, botPos.y + 128);
+      : Math.min(window.innerHeight - panelH - 12, botPos.y + 108);
     return { left: `${left}px`, top: `${top}px`, right: "auto", bottom: "auto" };
   }, [botPos]);
 
@@ -1055,7 +938,7 @@ export default function AIChatWidget() {
 
   return (
     <>
-      <DraggableDiamondBot
+      <DraggableCrystalDiamondBot
         isOpen={isOpen}
         isThinking={isLoading || isStarting}
         bubbleText={ASK_ME_LABELS[bubbleIndex]}
@@ -1070,7 +953,7 @@ export default function AIChatWidget() {
           role="dialog"
           aria-label="BlackDiamond support chat"
           style={panelStyle}
-          className="bd-chat-panel fixed bottom-[8.75rem] right-3 z-[9999] flex h-[min(68dvh,580px)] max-h-[calc(100dvh-10rem)] w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-[24px] border border-amber-400/35 bg-white/95 shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur-2xl animate-in fade-in slide-in-from-bottom-2 duration-200 dark:bg-[#0B0B10]/95 sm:right-5 sm:w-[400px]"
+          className="bd-chat-panel fixed bottom-[7.5rem] right-3 z-[9999] flex h-[min(68dvh,580px)] max-h-[calc(100dvh-9rem)] w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-[24px] border border-amber-400/35 bg-white/95 shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur-2xl animate-in fade-in slide-in-from-bottom-2 duration-200 dark:bg-[#0B0B10]/95 sm:right-5 sm:w-[400px]"
         >
           {/* Top accent line */}
           <div className="pointer-events-none absolute inset-x-6 top-0 z-10 h-[1.5px] bg-gradient-to-r from-transparent via-amber-400/90 to-transparent" />
