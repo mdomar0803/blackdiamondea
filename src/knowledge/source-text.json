@@ -1,0 +1,1227 @@
+{
+  "home": {
+    "title": "BlackDiamondEA Home Page",
+    "route": "/",
+    "sections": [
+      {
+        "source": "src/components/home/hero-section.jsx",
+        "section": "Hero Section",
+        "blocks": [
+          "▲ Profit",
+          "MyFxBook & FXBlue Verified AI",
+          "FTMO & Prop Firm Ready",
+          "4D Nano AI • Platform MT4 & MT5",
+          "No guesswork. No stress. Just proven, institutional-grade automated Forex & Gold trading engineered for consistent growth.",
+          "Active Traders",
+          "Verified Win Rate",
+          "87%",
+          "Monthly Returns",
+          "30-120%",
+          "Buy Now",
+          "Join Telegram",
+          "K+",
+          "BlackDiamond AI",
+          "Prop Safe"
+        ]
+      },
+      {
+        "source": "src/components/home/BestForexEA.jsx",
+        "section": "Best Forex EA",
+        "blocks": [
+          "Institutional Algorithmic Architecture",
+          "Best Forex EA – BlackDiamond Special EA",
+          "BlackDiamond Special EA is a premium AI‑powered Forex Expert Advisor designed for traders who want consistent, automated trading results with controlled risk. This advanced Forex robot for MT4 & MT5 uses intelligent market analysis, precise entry logic, and strict risk management to trade the market automatically without emotional decision‑making. Whether you are a beginner or an experienced trader, BlackDiamond Special EA helps you participate in the Forex market using a reliable automated forex trading system built for long‑term performance.",
+          "AI Market Analysis",
+          "Strict Risk Control",
+          "Zero Emotional Bias"
+        ]
+      },
+      {
+        "source": "src/components/home/WhatMakeUsDifferent.jsx",
+        "section": "What Makes Us Different",
+        "blocks": [
+          "AI-Powered\nDescription: Driven by the Revolutionary 4D Nano Algorithm Technology",
+          "Low Balance\nDescription: Trade now with as low as $100!",
+          "Accurate Entry\nDescription: Formulated with the algorithm that surpass any speculation.",
+          "Verified Results\nDescription: MyFXbook, FxBlue & Live Trading Verified.",
+          "Easy Setup\nDescription: Plug-and-play with customizable settings for all trader levels.",
+          "Total Support\nDescription: Guaranteed 365 day customer support for all your trades.",
+          "Core Trading Advantages",
+          "What Makes Us Different"
+        ]
+      },
+      {
+        "source": "src/components/home/Myfxbook.jsx",
+        "section": "Verified Myfxbook Results",
+        "blocks": [
+          "Statement #Verified Proof",
+          "Click to Zoom"
+        ]
+      },
+      {
+        "source": "src/components/home/BacktestResult.jsx",
+        "section": "Backtest Results",
+        "blocks": [
+          "Tag: Fix Mode\nEURUSD • Fix Lot",
+          "Tag: Risk %\nEURUSD • Auto Risk",
+          "Tag: Tick Data\nGBPUSD • 99% Quality",
+          "Tag: Tick Data\nUSDJPY • 99% Quality",
+          "Tag: Tick Data\nUSDCHF • 99% Quality",
+          "Tag: Tick Data\nAUDUSD • 99% Quality",
+          "Real Tick Modeling",
+          "BlackDiamond Special EA V9.5 • 99.9% Backtest",
+          "Flip",
+          "Preview →",
+          "Zoom",
+          "(1 / )"
+        ]
+      },
+      {
+        "source": "src/components/home/Testimonial.jsx",
+        "section": "Client Testimonials",
+        "blocks": [
+          "Client Review #1 /",
+          "Verified Traders • 4.9/5 Rating",
+          "Client's Feedback",
+          "View Review"
+        ]
+      },
+      {
+        "source": "src/components/home/OurSpecialty.jsx",
+        "section": "Our Specialty",
+        "blocks": [
+          "Algorithmic Core & Execution\nSubtitle: Multi-strategy precision & fast logic\nItems:\n- Auto Market Analysis with Advanced Algorithm\n- Smart Entry & Exit System\n- Scalping & Swing Trading Combined\n- 5 Premium Indicators Included Inside EA\n- Optimized for M30 Timeframe\n- Fast Trade Execution Logic\n- Consistent Monthly Growth Strategy\n- Regular Performance Optimization\n- Real Account Tested Strategy",
+          "Capital & Prop Firm Protection\nSubtitle: Zero grid or martingale exposure\nItems:\n- No Martingale Strategy\n- No Grid Trading\n- News Filter Protection System\n- Auto Profit Lock & Dynamic Stop Loss Protection\n- Built-in Risk Management System\n- Low Drawdown Strategy & Low Risk Mode\n- Multi-Layer Trade Protection System\n- Smart Recovery & Capital Protection Features\n- Advanced Money Management System\n- Stable Performance During Market Volatility",
+          "Account & Broker Freedom\nSubtitle: Live, Demo, Prop Firm & FTMO ready\nItems:\n- Any Broker & Any Account Type Support\n- Works on Live, Demo, Prop Firm & FTMO Accounts\n- Any Currency Pair Trading\n- Minimum Recommended Deposit: $100\n- Suitable for Small and Large Accounts\n- Fixed Lot & Custom Lot Options\n- Maximum Supported Spread Up to 20 Pips\n- Professional Trade Management\n- Detailed Trading Reports & Statistics",
+          "Hands-Free Automation & VIP Care\nSubtitle: 24/7 VPS friendly with lifetime support\nItems:\n- Fully Automated Trading Solution\n- No Signal Service Required\n- Emotion-Free Trading Decisions\n- 24/7 Market Monitoring System\n- VPS Friendly & Low Resource Usage\n- Beginner Friendly – No Trading Experience Needed\n- Easy Installation & Setup\n- Free Lifetime Updates\n- One-Time Payment with Lifetime VIP Support",
+          "Open Items",
+          "37+ Trading Capabilities",
+          "Our Specialty"
+        ]
+      },
+      {
+        "source": "src/components/home/articles.jsx",
+        "section": "Articles & Insights",
+        "blocks": [
+          "Best Forex EA – BlackDiamond Special EA\nTag: Flagship EA\nSummary: Engineered for disciplined, automated trade execution with strict risk boundaries and zero emotional bias.",
+          "Why Choose BlackDiamond Special EA\nTag: Core Edge\nSummary: Protects capital by filtering low-quality noise and focusing on structured setups in live markets.",
+          "AI-Powered Automated Forex Trading\nTag: AI Engine\nSummary: Continuously evaluates price action and market conditions to execute rule-based trades automatically.",
+          "Low Drawdown & Risk Management Focus\nTag: Capital Safety\nSummary: Prioritizes account preservation with built-in risk rules instead of dangerous grid recovery.",
+          "Verified Results & Transparent Performance\nTag: Audited Proof\nSummary: Built around real live-market accountability and transparent performance metrics without hype.",
+          "Easy MT4/MT5 Setup & User-Friendly\nTag: Quick Setup\nSummary: Streamlined plug-and-play setup with ready-made preset files for effortless daily operation.",
+          "Who Is BlackDiamond Special EA For?\nTag: Trader Fit\nSummary: Designed for traders who want consistent automation backed by clear risk management.",
+          "Start Automated Trading with Confidence\nTag: VIP Access\nSummary: Upgrade your trading desk with reliable automation, ongoing preset improvements, and support.",
+          "DetailsMore",
+          "System Architecture & Insights",
+          "Inside BlackDiamond Special EA"
+        ]
+      },
+      {
+        "source": "src/components/home/AnimatedBuyNow.jsx",
+        "section": "Get Started CTA",
+        "blocks": [
+          "Unlock the Power of BlackDiamond EA"
+        ]
+      },
+      {
+        "source": "src/components/home/OurPartners.jsx",
+        "section": "Our Partners",
+        "blocks": [
+          "Exness",
+          "RoboForex",
+          "IC Markets",
+          "AvaTrade",
+          "Markets4you",
+          "FBS",
+          "Vantage",
+          "XBTFX",
+          "Our Partners",
+          "ECN & Low-Spread Liquidity Partners"
+        ]
+      }
+    ]
+  },
+  "pricing": {
+    "title": "Pricing & EA Plans",
+    "route": "/pricing",
+    "sections": [
+      {
+        "source": "src/app/pricing/page.jsx",
+        "section": "EA Pricing Plans",
+        "blocks": [
+          "BlackDiamond Essential\nSubtitle: For Individual Live Traders\nPrice: $299\nFeatures:\n- Unlimited Licence (For 1 User)\n- Trade Only EURUSD & GBPUSD Pairs\n- 5 Special Indicator\n- Inside code more powerful\n- Specially use for Live Account\n- Fixed & Percentage Both Trading system\n- Demo Licence Activation\n- 1 special set file with low-risk settings\n- Special Set File for day Trader\n- Special set file for Live Account\n- 70% to 80% trading ACCURACY\n- Max Profit return limited 15% to 20%\n- Max DD 10 to 15%\n- Free Update for Life Time\n- EndLess lifetime support",
+          "BlackDiamond Duo\nSubtitle: Best for Prop Firms & FTMO\nPrice: $699\nFeatures:\n- Unlimited Licence (For 3 User)\n- Trade 5 Major Pairs (EURUSD, GBPUSD, USDJPY, USDCHF, AUDUSD — Excludes Gold)\n- 20 Special Indicator\n- Inside code more upgraded & Powerful\n- Specially for Live & Prop/FTMO CHALLENGE\n- Fixed & Percentage Both Trading system\n- Unlimited demo account\n- 2 special set file with low-risk settings\n- Special set file for Day, swing, scalping, Long Trader\n- Special Set File for LONG & SHORT Trade\n- Special secnce for activated trade\n- 85% to 95% trading ACCURACY\n- Market tracker enable fully\n- Every time change open trading POSITION\n- Max profit return 20% to 50%\n- Max DD 3 to 4% for prop/FTMO CHALLENGE\n- Max dd 7 to 12% for live account\n- Lifetime free upgrade\n- EndLess lifetime Support",
+          "BlackDiamond Ultra\nSubtitle: Institutional & Multi-Account Desk\nPrice: $2499\nFeatures:\n- Unlimited Licence (For Unlimited USER)\n- Trade on Gold (XAUUSD) & All Any Pairs\n- 40 Special Indicator\n- Inside code more upgraded, Powerful more ELEGANT\n- Specially for any types of Live & Prop/FTMO CHALLENGE or other account\n- Fixed & Percentage Both Trading system\n- unlimited demo account\n- 7 special set file with low-risk settings\n- Special set file for Day, swing, scalping, Long Trader\n- Special Set File for LONG & SHORT Trade\n- special secnce for activated trade\n- 95% trading ACCURACY mostly\n- Market tracker enable fully\n- Every time change open trading POSITION\n- Max profit return 80% to 120%\n- Max DD 3 to 4% for prop/FTMO CHALLENGE\n- Max dd 7 to 12% for live account\n- Lifetime free upgrade\n- EndLess lifetime Support",
+          "Most Popular",
+          "One-Time Payment • Lifetime License",
+          "Buy Now",
+          "Choose Your Special System Plan",
+          "Instant Digital Delivery•",
+          "MT4 & MT5 Compatible"
+        ]
+      }
+    ]
+  },
+  "special-pro-tools": {
+    "title": "Special Pro Tools (Trading Panel & AI Indicators)",
+    "route": "/special-pro-tools",
+    "sections": [
+      {
+        "source": "src/app/special-pro-tools/page.jsx",
+        "section": "Special Pro Tools Catalog",
+        "blocks": [
+          "Aura Trading Panel Pro\nBadge: Flagship Trading Panel • MT4 & MT5\nPlatform: MT4 & MT5\nPrice: $59\nOriginal Price: $99\nFeatures:\n- Institutional 1-Click Buy & Sell Order Execution\n- Instant Auto Lot-Size Calculator by % Risk or Fixed USD\n- Preset Hidden Stop Loss & Take Profit Management\n- Smart Trailing Stop, Auto Break-Even & Partial Close\n- One-Click Close All, Close Profit & Partial Profit Controls\n- Prop Firm Daily Drawdown & Max Loss Guard (FTMO Ready)\n- Draggable Glassmorphism Panel with Dark & Light Themes",
+          "Aura Panel Pro",
+          "Sniper AI Indicator",
+          "Diamond Trend SR Pro",
+          "MBS Breakout & Trend Matrix",
+          "XAUUSD Momentum Pulse Scanner",
+          "BlackDiamond Sniper AI Indicator\nBadge: Flagship Indicator • Non-Repainting\nPlatform: MT4 & MT5\nPrice: $49\nOriginal Price: $79\nFeatures:\n- High-Precision Gold (XAUUSD) & Forex Reversal + Trend Signals\n- 100% Non-Repainting Buy & Sell Confirmation Arrows\n- Exact Entry, Stop Loss & TP1 / TP2 / TP3 Levels\n- Clear Risk-to-Reward & Signal Strength Highlighting\n- Instant Mobile Push, Sound & Telegram Signal Alerts\n- Optimized for XAUUSD, EURUSD, GBPUSD & US30",
+          "Diamond Trend SR Pro\nBadge: Trend & Pivot • Support/Resistance\nPlatform: MT4 & MT5\nPrice: $49\nOriginal Price: $79\nFeatures:\n- Captures Major Trend Moves & Big Impulses\n- Live Trend Line & Instant Bullish / Bearish Market Bias\n- Double-Confirmed Entries: Yellow Warning + Green Buy / Red Sell Arrows\n- Closed-Candle Locked Signals with Zero Repaint\n- Resistance 1–3 & Support 1–3 Target & Barrier Zones\n- Auto Daily Pivot Point for Breakout & Rejection Clarity\n- Clean Glass HUD Panel with Bias, Pivot & SR Levels",
+          "MBS Breakout & Trend Matrix\nBadge: Multi-Timeframe • Trend AI\nPlatform: MT4 & MT5\nPrice: $39\nOriginal Price: $69\nFeatures:\n- Multi-Timeframe Trend Scanner Combining EMA, ATR, RSI & ADX\n- Filters Out Ranging Markets & False Breakouts\n- Live Multi-Timeframe Trend Matrix (M1 to MN1)\n- Breakout Zone & Momentum Confirmation Signals\n- Auto Support, Resistance & Key Liquidity Zones\n- Built-in Historical Win-Rate & Accuracy Tracker",
+          "XAUUSD Momentum Pulse Scanner\nBadge: XAUUSD Scalping • M1 & M5\nPlatform: MT4 & MT5\nPrice: $39\nOriginal Price: $69\nFeatures:\n- Engineered for M1 & M5 Gold Scalping Momentum Impulses\n- Ultra-Fast Gold Momentum Shift & Volume Spike Detection\n- Dynamic Volatility Bands & Overbought/Oversold Alerts\n- Color-Coded Trend Candles for Stress-Free Reading\n- Session & Spread Filter for Cleaner Scalping Entries\n- Plug & Play Presets Included for Instant Setup",
+          "(Slide 1/)",
+          "Add screenshot at:",
+          "Click to Zoom",
+          "▲ AI INDICATOR: BUY XAUUSD",
+          "AURA PANEL PRO● AUTO EXEC",
+          "RISK: 1.0%LOT: 1.50",
+          "TRAILING SL: ONTP1 & TP2 HIT",
+          "+$4,850.00 PROFIT SECURED",
+          "1 /",
+          "1 Pro Trading Panel + 4 AI Indicators",
+          "100% Non-Repainting & Prop Safe",
+          "Platform MT4 & MT5",
+          "Special Pro Trading PanelAI Indicators",
+          "Institutional Pro Trading Panel",
+          "$$",
+          "Buy Panel Now",
+          "Complete 5-in-1 VIP Bundle • Save Over 60%$235 Total Value",
+          "Get Pro Trading Panel + All 4 Special AI Indicators",
+          "1-Year All-Access",
+          "$99/ Year",
+          "Buy 1-Year License",
+          "Best Value",
+          "Lifetime Unlimited",
+          "$149/ Once",
+          "Buy Lifetime License",
+          "Four Special AI Indicators ($49 & $39)",
+          "Buy Now",
+          "Instant License & File Delivery",
+          "Free Updates & VIP Setup Included",
+          "24/7 Setup Support on Telegram"
+        ]
+      }
+    ]
+  },
+  "pro-tools-checkout": {
+    "title": "Special Pro Tools Checkout & Bundles",
+    "route": "/pro-tools-checkout",
+    "sections": [
+      {
+        "source": "src/components/checkout/ProToolsCheckout.jsx",
+        "section": "Pro Tools Plans, Bundles & Checkout",
+        "blocks": [
+          "Aura Trading Panel Pro\nPlatform: MT4 & MT5\nPrice: $59\nKey Points:\n- Instant Auto Lot Calculator by % Risk or Fixed USD\n- 1-Click Buy & Sell Execution with Preset Hidden SL & TP\n- Smart Trailing Stop, Auto Break-Even & Partial Close\n- Prop Firm Daily Drawdown & Max Loss Guard (FTMO Ready)\n- Standard Setup & Technical Bug-Fix Support",
+          "BlackDiamond Sniper AI Indicator\nPlatform: MT4 & MT5\nPrice: $49\nKey Points:\n- 100% Non-Repainting Buy & Sell Confirmation Signals\n- Auto-Plotted Entry, Stop Loss & TP1 / TP2 / TP3 Zones\n- Instant Chart, Sound, Push & Telegram Signal Alerts\n- Optimized for XAUUSD, Major Forex Pairs & Indices\n- Standard Setup & Technical Bug-Fix Support",
+          "Diamond Trend SR Pro\nPlatform: MT4 & MT5\nPrice: $49\nKey Points:\n- Captures Major Trend Moves & Big Impulses\n- Live Trend Line & Instant Bullish / Bearish Market Bias\n- Double-Confirmed Entries with Closed-Candle Locked Signals\n- Resistance 1–3, Support 1–3 & Auto Daily Pivot Point\n- Clean Glass HUD Panel for Bias, Pivot & SR Clarity\n- Standard Setup & Technical Bug-Fix Support",
+          "MBS Breakout & Trend Matrix\nPlatform: MT4 & MT5\nPrice: $39\nKey Points:\n- Live Multi-Timeframe Trend Matrix Dashboard\n- Filters Out Ranging Markets & False Breakouts\n- Auto Support, Resistance & Breakout Level Detection\n- Built-in Historical Win-Rate & Signal Accuracy Tracker\n- Standard Setup & Technical Bug-Fix Support",
+          "XAUUSD Momentum Pulse Scanner\nPlatform: MT4 & MT5\nPrice: $39\nKey Points:\n- Ultra-Fast M1 & M5 Gold Momentum Shift Detection\n- Dynamic Volatility Bands & Overbought/Oversold Alerts\n- Color-Coded Trend Candles for Stress-Free Reading\n- Plug & Play Presets Included for Instant Setup\n- Standard Setup & Technical Bug-Fix Support",
+          "Payment Detail: PayPal Account Email\nImportant: Send payment as Friends and Family option only. We do not allow Goods and Services payments.\nNote: Send the exact plan amount to the PayPal address above, copy your Transaction ID, and paste it below before sending to Telegram.\nPayPal",
+          "Payment Detail: Card Payment Reference\nNote: Copy the support reference or paste your completed card transaction ID below before sending to Telegram.\nVisa / Mastercard",
+          "Payment Detail: Stripe Payment Reference\nNote: After completing your Stripe checkout, paste your receipt or transaction ID below and confirm on Telegram.\nStripe",
+          "Payment Detail: USDT Wallet Address (TRC20)\nNote: Make sure you select the TRC20 network before sending USDT, then copy and paste your TxID / hash below.\nUSDT TRC20",
+          "Badge: Single Software License\nCompare At: $25\nDuration: Single Tool •",
+          "All 5 Pro Tools (1-Year)\nBadge: 5 Tools • 1-Year Access\nPrice: $99\nCompare At: $235\nDuration: 12 Months Full Access + Updates\nFeatures:\n- Aura Trading Panel Pro Included\n- BlackDiamond Sniper AI Indicator Included\n- Diamond Trend SR Pro Included\n- MBS Breakout & Trend Matrix Included\n- XAUUSD Momentum Pulse Scanner Included\n- 12 Months Free Updates & Prop Ready",
+          "All 5 Pro Tools (Lifetime)\nBadge: 5 Tools • Lifetime VIP\nPrice: $149\nCompare At: $235\nDuration: Lifetime Unlimited • Zero Renewal\nFeatures:\n- Aura Trading Panel Pro Included Forever\n- BlackDiamond Sniper AI Indicator Included Forever\n- Diamond Trend SR Pro Included Forever\n- MBS Breakout & Trend Matrix Included Forever\n- XAUUSD Momentum Pulse Scanner Included Forever\n- Lifetime Free Upgrades & 24/7 VIP Support",
+          "▲ AI INDICATOR: BUY XAUUSD",
+          "AURA PANEL PRO● AUTO EXEC",
+          "RISK: 1.0%LOT: 1.50",
+          "TRAILING SL: ONTP1 & TP2 HIT",
+          "+$4,850.00 PROFIT SECURED",
+          "Payment Details",
+          "Copy payment detail & add Transaction ID below",
+          "Selected Plan",
+          "Amount Payable$",
+          "Trader ()",
+          "Copied",
+          "Copy",
+          "Transaction ID / Payment Reference",
+          "Edit Info",
+          "Confirm & Send to Telegram",
+          "Back",
+          "Pro Tools Checkout",
+          "Instant License Activation",
+          "Single Tool",
+          "Single Software",
+          "Select Tool / Indicator:",
+          "$/ Single Tool •",
+          "Continue with Single ($)",
+          "5 Tools • 1 Year",
+          "All 5 Tools (1-Year)",
+          "$99$235/ 1 Year",
+          "Aura Trading Panel Pro Included",
+          "BlackDiamond Sniper AI Indicator Included",
+          "Diamond Trend SR Pro Included",
+          "MBS Breakout & Trend Matrix Included",
+          "XAUUSD Momentum Pulse Scanner Included",
+          "12 Months Free Updates & Prop Ready",
+          "Continue with 1-Year ($99)",
+          "Best Value",
+          "5 Tools • Lifetime",
+          "All 5 Tools (Lifetime)",
+          "$149$235/ Once",
+          "Aura Trading Panel Pro Included Forever",
+          "BlackDiamond Sniper AI Indicator Included Forever",
+          "Diamond Trend SR Pro Included Forever",
+          "MBS Breakout & Trend Matrix Included Forever",
+          "XAUUSD Momentum Pulse Scanner Included Forever",
+          "Lifetime Free Upgrades & 24/7 VIP Support",
+          "Continue with Lifetime ($149)",
+          "Switch Plan",
+          "Single Tool$",
+          "1 individual tool",
+          "1-Year Bundle$99",
+          "All 5 tools • 1 year",
+          "Lifetime VIP$149",
+          "All 5 tools • Forever",
+          "Show All 3 Plans",
+          "Change Single Tool:",
+          "Selected Price",
+          "$$",
+          "256-Bit SSL • Instant Activation",
+          "Select Your Payment Method",
+          "License Activation Details",
+          "Enter Your Trader Information",
+          "First Name *",
+          "Last Name *",
+          "Email Address *",
+          "Account Number",
+          "Terminal",
+          "I agree to the Software License Agreement.",
+          "Complete Order — $"
+        ]
+      }
+    ]
+  },
+  "faq": {
+    "title": "Frequently Asked Questions (FAQ)",
+    "route": "/faq",
+    "sections": [
+      {
+        "source": "src/app/faq/page.jsx",
+        "section": "FAQ",
+        "blocks": [
+          "Question: What Is BlackDiamond_SpecialEa V9.5\nAnswer: Unlock the potential for continuous profit with BlackDiamond_SpecialEa V9.5, the automated trading system that aligns with your trading strategy.",
+          "Question: It is the automated trading system?\nAnswer: Yes, it is 100% automated trading system.",
+          "Question: What minimum deposit requires for BlackDiamond_SpecialEa?\nAnswer: Minimum deposit 100$ good enough to start trading.",
+          "Question: Which broker BlackDiamond_SpecialEa suitable?\nAnswer: Any broker is suitable for BlackDiamond_SpecialEa V9.5",
+          "Question: What type of account Ea can trade?\nAnswer: Any account type this special system can work.",
+          "Question: Which pair suitable for trade by Special EA?\nAnswer: BlackDiamond_SpecialEa works well with many currency pairs, but we recommend EURUSD due to a 90% trading accuracy.",
+          "Question: What leverage need for Ea trading?\nAnswer: Any leverage, But best is 1:500.",
+          "Question: For BalckDiamond_SpecialEA V9.5 what spread best?\nAnswer: Actually, BalckDiamond_SpecialEA V9.5 can effort any kind of spread, the max broker provides 10 to 16 spread for the pair, So it's really suitable for that spread.",
+          "Question: It is long or scalping EA?\nAnswer: BalckDiamond_SpecialEA V9.5 based on both system. So this special system suitable for both trade.",
+          "Question: Which version currently are you selling?\nAnswer: V9.5 currently we selling.",
+          "Question: Is there any other version in the market of BalckDiamond_SpecialEA?\nAnswer: NO, There is no OTHER version in Market, Only V 9.5, Which is the latest.",
+          "Question: Where you sell BlackDiamond_SpecialEa?\nAnswer: We sell Ea ONLY our web site, FACEBOOK, SKYPE & by EMAIL, TELEGRAM.",
+          "Question: If the company updates the EA after purchasing, will they also provide the latest version as Free?\nAnswer: If you have purchased either our BlackDiamond Pro or Unlimited version, you are entitled to a free update of our Expert Advisor (EA) if you decide to upgrade to the latest version, such as 9.5 or 10.0. However, to be eligible for a free update, customers who have the Basic version must provide us with their trading results from the previous month through our system. If clients are unable to provide at least one month's worth of trading results, they will need to repurchase the system.",
+          "Question: What did you send after making a purchase? How?\nAnswer: Once you purchase, we will provide you with comprehensive instructions on how to install the Forex Robot, including a setfile for both long and short trades. The instructions and .EXE file will be emailed to you.",
+          "Question: How long does it take for you to receive the EA after buying?\nAnswer: After you have successfully completed and confirmed your payment, we will update our database and send the BlackDiamond_SpecialEa to your email address within 24 hours. However, we will try to send it within 1 or 2 hours.",
+          "Question: What steps should I take if I want to buy Blackdiamond Special Ea\nAnswer: Please navigate to the pricing plans section and select the plan that suits your needs. Proceed with making the payment, and once it is completed, kindly contact us via INSTAGRAM, EMAIL, or TELEGRAM. In your message, please provide us with your MQL4 platform name and email address. Upon receipt of your message, we will send you the EA to your email address.",
+          "Question: How much max DD on Live or Demo Account?\nAnswer: Actually in very low-risk settings with 5% - 9%, Mid risk setting is 12% to 20%",
+          "Question: Has Black Diamond Special Ea meet the FTMO/PROP firm's challenge?\nAnswer: Absulately, It has been confirmed that the BlackDiamond Special EA Pass is compatible with the FTMO/PROP firm challenge. The software comes with a special set file that is specifically designed to provide optimal results for any type of challenge. To increase your chances of success in the prop firm challenge, it is recommended that you purchase the BlackDiamond Special EA V9.5 Pro Version.",
+          "Question: Would like to test your robot and see how it works?\nAnswer: Simply send us a message on Facebook, Telegram, or via email, and we'll provide you with the EA for a check and backtest with your broker.",
+          "Question: \"How much profit can I expect monthly, at a basic level?\"\nAnswer: Regarding profits, our BalckDiamond_SpecialEA V9.5 can generate a minimum of 30% to 150% profit on a monthly basis, provided that the market conditions are favorable for the EA. In certain situations where the market conditions are highly favorable, this special system can even generate profits of up to 120% to 150%.",
+          "Question: Do you believe that an EA generating a profit of 20 to 40% per month is considered professional?\nAnswer: \"Yes, absolutely. If an EA can generate such a high percentage of profit within a month, it is undoubtedly a professional one. Moreover, if the market conditions are favorable, it can even earn more. Hence, it is a very efficient EA.\"",
+          "Question: I am very much interested in buying BlackDiamond_SpecialEa V9.5. But I don't have those payment options, What do I do?\nAnswer: Send us a message with your preferred payment option and we'll ensure a smooth transaction.",
+          "Question: Want Refund What Should Need To Do ? Profiling\nAnswer: Please be aware that buying EA (Expert Advisor) comes with its own risks. We have changed our policy due to some issues - we no longer provide refunds after purchase. This is because some customers tend to disregard our rules once they start making profits. They become overconfident and do not use any stop loss or the set file that we provide to our clients. As a result, they trade at their own risk. Therefore, we have decided to stop providing refunds. We apologize for any inconvenience this may cause.",
+          "Question: Did Your System Really Wiped-Out Account Balance\nAnswer: Honestly, no, not ever. Every client receives our best-set file, and we provide recommended lot settings to ensure clients never lose their account balance.",
+          "Trader Knowledge Base",
+          "Frequently Asked Questions (FAQ)",
+          "Find instant answers about BlackDiamond Special EA V9.5 setup, prop firm compatibility, licensing, and trading settings.",
+          "Collapse AllExpand All",
+          "No matching questions found",
+          "Try searching with a different keyword or clear the search box."
+        ]
+      }
+    ]
+  },
+  "brokers": {
+    "title": "Recommended Forex Brokers",
+    "route": "/brokers",
+    "sections": [
+      {
+        "source": "src/app/brokers/page.jsx",
+        "section": "Top Forex Brokers",
+        "blocks": [
+          "Exness\nTag: Instant Withdrawal\nMin. Deposit: $100\nCommission: Zero / Raw\nSpread: From 0.0 Pips",
+          "RoboForex\nTag: Cent & ECN Pro\nMin. Deposit: $100\nCommission: Zero / ECN\nSpread: From 0.0 Pips",
+          "IC Markets\nTag: True ECN Liquidity\nMin. Deposit: $100\nCommission: $3.5 / Lot\nSpread: From 0.0 Pips",
+          "AvaTrade\nTag: Multi-Regulated\nMin. Deposit: $100\nCommission: Zero\nSpread: From 0.9 Pips",
+          "Markets4you\nTag: Fast Execution\nMin. Deposit: $100",
+          "FBS\nTag: High Leverage\nMin. Deposit: $100",
+          "Vantage\nTag: Raw ECN Spreads\nMin. Deposit: $100",
+          "XBTFX\nTag: Crypto & FX ECN\nMin. Deposit: $100",
+          "Min. Deposit:",
+          "Commission:",
+          "EUR/USD Spread:",
+          "Open Live Account",
+          "Verified EA-Compatible Liquidity",
+          "Top Forex Brokers",
+          "Open an account with our trusted Tier-1 regulated partners for low spreads, fast ECN execution, and optimal BlackDiamond EA performance.",
+          "100% Tested with BlackDiamond Special EA V9.5"
+        ]
+      }
+    ]
+  },
+  "blogs": {
+    "title": "Forex Blog",
+    "route": "/blogs",
+    "sections": [
+      {
+        "source": "src/app/blogs/page.jsx",
+        "section": "Blog Articles",
+        "blocks": [
+          "Forex Blog",
+          "6 Jul 2026",
+          "Team BlackDiamondEA",
+          "Indices Trading Online for Any Experience Level",
+          "Many traders enter the currency market searching for high…",
+          "Read more"
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "title": "Contact Us",
+    "route": "/contact-us",
+    "sections": [
+      {
+        "source": "src/app/contact-us/page.jsx",
+        "section": "Contact Page",
+        "blocks": [
+          "24/7 Institutional Support Desk",
+          "Contact Us",
+          "We Provide Best Customer Support — reach out anytime for setup assistance, license inquiries, or technical help.",
+          "Direct Assistance",
+          "Get in Touch",
+          "We are committed to processing your inquiry promptly and helping you get the best performance out of BlackDiamond EA.",
+          "Email Support",
+          "support@blackdiamondea.info",
+          "Chat with us",
+          "Send Us a Message",
+          "Fill out the form below and our team will respond shortly.",
+          "Name",
+          "Email",
+          "Subject",
+          "Message",
+          "Sending...Send Message",
+          "Message sent successfully!",
+          "Failed to send message. Please try again."
+        ]
+      }
+    ]
+  },
+  "checkout": {
+    "title": "Checkout & Ordering",
+    "route": "/checkout",
+    "sections": [
+      {
+        "source": "src/components/checkout/CheckoutContent.jsx",
+        "section": "Checkout Form",
+        "blocks": [
+          "Visa / Mastercard",
+          "PayPal",
+          "Stripe",
+          "Bitcoin / Cryptocurrency",
+          "Bank Transfer",
+          "Skrill",
+          "Perfect Money",
+          "Checkout",
+          "Complete your order details below",
+          "Order Summary",
+          "Plan—",
+          "Price",
+          "Total$",
+          "Free Version Already ClaimedFree Version Ready!Order Placed!",
+          "This email has already claimed the free version. Use the link below to access the files.Your download link is ready.Redirecting you to the payment page…",
+          "Open Download Link",
+          "Contact support to receive your download link.",
+          "Your Details",
+          "Full Name",
+          "Email Address",
+          "Phone Number",
+          "Payment Method",
+          "Preparing Download…Placing Order…Get Free DownloadPlace Order — $",
+          "By placing your order, you agree to our Terms of Service."
+        ]
+      },
+      {
+        "source": "src/components/checkout/UnlimitedPlan.jsx",
+        "section": "VIP Unlimited Plan",
+        "blocks": [
+          "VIP License",
+          "Selected Premium Plan",
+          "$One-Time Activation",
+          "Order ID:",
+          "💡 Unlock Lifetime Access Instantly: Click below to chat with our verified admin on Telegram and instantly get your Unlimited Plan through our secure VIP Escrow network.",
+          "Contact to admin via Telegram"
+        ]
+      }
+    ]
+  },
+  "payments": {
+    "title": "Payment Methods & Payment Instructions",
+    "route": "/checkout/payment/*",
+    "sections": [
+      {
+        "source": "src/components/checkout/CardPaymentContent.jsx",
+        "section": "Card Payment (Visa / Mastercard)",
+        "blocks": [
+          "support@blackdiamondea.info",
+          "product=&price=&orderId=",
+          "Visa / Mastercard",
+          "PayPal",
+          "Stripe",
+          "Bitcoin / Cryptocurrency",
+          "Bank Transfer",
+          "Skrill",
+          "Perfect Money",
+          "Visa / Master Card",
+          "VIP Order ActivationCard Billing Information",
+          "Secure your unlimited license directly with our elite teamProcess your card payment manually using the details below",
+          "Plan",
+          "Amount",
+          "Order ID",
+          "Send Amount To The Address",
+          "Pay via Visa / Master Card",
+          "Go Another Payment Method",
+          "Alternative Gateways",
+          "After Payment — Inbox Us",
+          "Email, Facebook, Instagram or Telegram",
+          "Email:",
+          "Instagram:Instagram",
+          "Facebook:Facebook",
+          "Telegram:Telegram",
+          "← Back to Checkout"
+        ]
+      },
+      {
+        "source": "src/components/checkout/PayPalPaymentContent.jsx",
+        "section": "PayPal Payment",
+        "blocks": [
+          "support@blackdiamondea.info",
+          "product=&price=&orderId=",
+          "Visa / Mastercard",
+          "PayPal",
+          "Stripe",
+          "Bitcoin / Cryptocurrency",
+          "Bank Transfer",
+          "Skrill",
+          "Perfect Money",
+          "VIP Order ActivationAccount Information",
+          "Secure your unlimited license directly with our elite teamSend your payment to the details below",
+          "Plan",
+          "Amount",
+          "Order ID",
+          "Send Amount To The Address",
+          "Don't have a PayPal Account?",
+          "Open PayPal Here",
+          "Go Another Payment Method",
+          "Alternative Gateways",
+          "After Payment — Inbox Us",
+          "Email, Facebook, Instagram or Telegram",
+          "Email:",
+          "Instagram:Instagram",
+          "Facebook:Facebook",
+          "Telegram:Telegram",
+          "← Back to Checkout"
+        ]
+      },
+      {
+        "source": "src/components/checkout/StripePaymentContent.jsx",
+        "section": "Stripe Payment",
+        "blocks": [
+          "support@blackdiamondea.info",
+          "product=&price=&orderId=",
+          "Visa / Mastercard",
+          "PayPal",
+          "Stripe",
+          "Bitcoin / Cryptocurrency",
+          "Bank Transfer",
+          "Skrill",
+          "Perfect Money",
+          "stripe",
+          "VIP Order ActivationAccount Information",
+          "Secure your unlimited license directly with our elite teamSend your payment via Stripe handling portals",
+          "Plan",
+          "Amount",
+          "Order ID",
+          "Send Amount To The Address",
+          "Pay via Stripe",
+          "Go Another Payment Method",
+          "Alternative Gateways",
+          "After Payment — Inbox Us",
+          "Email, Facebook, Instagram or Telegram",
+          "Email:",
+          "Instagram:Instagram",
+          "Facebook:Facebook",
+          "Telegram:Telegram",
+          "← Back to Checkout"
+        ]
+      },
+      {
+        "source": "src/components/checkout/CryptoPaymentContent.jsx",
+        "section": "Cryptocurrency Payment (BTC / ETH / USDT)",
+        "blocks": [
+          "support@blackdiamondea.info",
+          "Currency: BTC\nNetwork: Bitcoin Native\nBitcoin (BTC Network)",
+          "Currency: USDT\nNetwork: TRON (TRC-20)\nUSDT (TRC-20 Network)",
+          "product=&price=&orderId=",
+          "Visa / Mastercard",
+          "PayPal",
+          "Stripe",
+          "Bitcoin / Cryptocurrency",
+          "Bank Transfer",
+          "Skrill",
+          "Perfect Money",
+          "CryptoBTC / USDT TRC20",
+          "Secure your unlimited license directly with our elite teamSend the exact equivalent amount using your preferred chain",
+          "Plan",
+          "Amount",
+          "Order ID",
+          "Select Network",
+          "Blockchain Network",
+          "Deposit Address",
+          "Go Another Payment Method",
+          "Alternative Gateways",
+          "After Payment — Inbox Us",
+          "Email, Facebook, Instagram or Telegram",
+          "Email:",
+          "Instagram:Instagram",
+          "Facebook:Facebook",
+          "Telegram:Telegram",
+          "← Back to Checkout"
+        ]
+      },
+      {
+        "source": "src/components/checkout/BankTransferContent.jsx",
+        "section": "Bank Transfer Payment",
+        "blocks": [
+          "support@blackdiamondea.info",
+          "product=&price=&orderId=",
+          "Visa / Mastercard",
+          "PayPal",
+          "Stripe",
+          "Bitcoin / Cryptocurrency",
+          "Bank Transfer",
+          "Skrill",
+          "Perfect Money",
+          "BankWire Transfer",
+          "VIP Order ActivationTransfer Details",
+          "Secure your unlimited license directly with our elite teamPay securely via bank transfer with our admin support",
+          "Selected Plan",
+          "$Order Payment",
+          "Order ID:",
+          "💡 Complete Your Payment: Please pay with bank transfer via our admin. Click below to contact us through Telegram to receive the account details and complete your order.",
+          "Contact Admin via Telegram",
+          "Change Payment Method:",
+          "Alternative Gateways",
+          "After Payment — Inbox Us",
+          "Email, Facebook, Instagram or Telegram",
+          "Email:",
+          "Instagram:Instagram",
+          "Facebook:Facebook",
+          "Telegram:Telegram",
+          "← Back to Checkout"
+        ]
+      },
+      {
+        "source": "src/components/checkout/SkrillPaymentContent.jsx",
+        "section": "Skrill Payment",
+        "blocks": [
+          "support@blackdiamondea.info",
+          "product=&price=&orderId=",
+          "Visa / Mastercard",
+          "PayPal",
+          "Stripe",
+          "Bitcoin / Cryptocurrency",
+          "Bank Transfer",
+          "Skrill",
+          "Perfect Money",
+          "Skrillmoneybookers",
+          "VIP Order ActivationAccount Information",
+          "Secure your unlimited license directly with our elite teamSend your payment to the details below",
+          "Plan",
+          "Amount",
+          "Order ID",
+          "Send Amount To The Address",
+          "Don't have Skrill Account?",
+          "Open Skrill Here",
+          "Go Another Payment Method",
+          "Alternative Gateways",
+          "After Payment — Inbox Us",
+          "Email, Facebook, Instagram or Telegram",
+          "Email:",
+          "Instagram:Instagram",
+          "Facebook:Facebook",
+          "Telegram:Telegram",
+          "← Back to Checkout"
+        ]
+      },
+      {
+        "source": "src/components/checkout/PerfectPaymentContent.jsx",
+        "section": "Perfect Money Payment",
+        "blocks": [
+          "support@blackdiamondea.info",
+          "product=&price=&orderId=",
+          "Visa / Mastercard",
+          "PayPal",
+          "Stripe",
+          "Bitcoin / Cryptocurrency",
+          "Bank Transfer",
+          "Skrill",
+          "Perfect Money",
+          "VIP Order ActivationAccount Information",
+          "Secure your unlimited license directly with our elite teamSend your wallet transfer directly using our system details",
+          "Plan",
+          "Amount",
+          "Order ID",
+          "Member ID / Account",
+          "Go Another Payment Method",
+          "Alternative Gateways",
+          "After Payment — Inbox Us",
+          "Email, Facebook, Instagram or Telegram",
+          "Email:",
+          "Instagram:Instagram",
+          "Facebook:Facebook",
+          "Telegram:Telegram",
+          "← Back to Checkout"
+        ]
+      }
+    ]
+  },
+  "free-download": {
+    "title": "Free BlackDiamond AI Download Offer",
+    "route": "/checkout?product=BlackDiamond_Free",
+    "sections": [
+      {
+        "source": "src/components/popup/FreeOfferPopup.jsx",
+        "section": "Free Download Popup",
+        "blocks": [
+          "💎",
+          "BLACK DIAMOND SPECIAL AIVERSION 9.5",
+          "Download Ready",
+          "Already Claimed!Your Free Copy Is Ready!Download Software Package",
+          "This email has already claimed the free version. You can access your files below at any time.Your details have been saved and your download link is ready.",
+          "Open Download Link",
+          "Contact support to receive your download link.",
+          "Instant Secure Access • Installation Guide Included",
+          "Exclusive VIP Invitation",
+          "Unlock VIP AccessTo Precision Signals",
+          "Enter your name and email to get instant access to our institutional-grade AI engine — completely free.",
+          "Full Name",
+          "Email Address",
+          "Preparing Download...",
+          "Get Free Download",
+          "No account needed • Instant Secure Access"
+        ]
+      },
+      {
+        "source": "src/components/shared/GetFreeAIButton.jsx",
+        "section": "Get Free AI Button",
+        "blocks": [
+          "Get Free AI"
+        ]
+      }
+    ]
+  },
+  "reseller": {
+    "title": "Reseller Program",
+    "route": "/reseller",
+    "sections": [
+      {
+        "source": "src/components/ResellerAuthModal.jsx",
+        "section": "Reseller Portal",
+        "blocks": [
+          "💎",
+          "BLACK DIAMOND PARTNERRESELLER PORTAL",
+          "Password RecoveryReseller AccessExclusive Partner Program",
+          "Reset PasswordWelcome BackJoin As ResellerRecover Your AccountSign In To DashboardStart Earning Today",
+          "👁️ Hide👁️ Show",
+          "Forgot Password?",
+          "Processing...Send Reset LinkSign Sign InCreate Reseller Account →",
+          "Remembered password? Sign InDon't have an account? Already registered? Sign Up NowSign In to Dashboard",
+          "@keyframes floatPulse {\n0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 25px rgba(0, 208, 255, 0.85)); }\n50% { transform: translateY(-8px) scale(1.05); filter: drop-shadow(0 0 35px rgba(0, 208, 255, 1)); }\n}\nanimation: floatPulse 3s infinite ease-in-out;"
+        ]
+      },
+      {
+        "source": "src/app/reseller/dashboard/page.jsx",
+        "section": "Reseller Dashboard",
+        "blocks": [
+          "💎",
+          "Loading Portal...",
+          "💎BLACK DIAMOND PARTNER",
+          "Reseller Control Center",
+          "Welcome Back, Partner!",
+          "Monitor your software sales, track your available balance, and share your exclusive referral link.",
+          "💰Available Balance",
+          "Current available commission balance",
+          "📦Total Software Sales",
+          "Licenses",
+          "Total sales generated via your referral link",
+          "🔗Your Exclusive Affiliate Link",
+          "Copied!Copy Link",
+          "Share this link to earn commissions on every software license sale",
+          "Session Management",
+          "Click the button to securely log out from your reseller portal session.",
+          "Secure Logout →",
+          "@keyframes floatPulse {\n0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 20px rgba(0, 208, 255, 0.7)); }\n50% { transform: translateY(-6px) scale(1.04); filter: drop-shadow(0 0 30px rgba(0, 208, 255, 0.95)); }\n}\nanimation: floatPulse 3s infinite ease-in-out;"
+        ]
+      }
+    ]
+  },
+  "market-tools": {
+    "title": "Free Market Data Tools",
+    "route": "/live-forex-chart, /economic-calendar, /forex-heat-map, /news",
+    "sections": [
+      {
+        "source": "src/app/live-forex-chart/page.jsx",
+        "section": "Live Forex Chart",
+        "blocks": [
+          "Real-Time Interbank Market Quotes",
+          "Forex Exchange Rates",
+          "Track live institutional bid/ask quotes, daily high/low ranges, and real-time price changes across 70+ Forex pairs and Spot Metals.",
+          "Live Currency & Spot Metals Quotes Terminal",
+          "LIVE QUOTES",
+          "XAUUSD & Major Pairs Feed"
+        ]
+      },
+      {
+        "source": "src/app/economic-calendar/page.jsx",
+        "section": "Economic Calendar",
+        "blocks": [
+          "Real-Time Macro & Volatility Feed",
+          "Economic Calendar",
+          "Track global central bank decisions, NFP releases, CPI data, and high-impact Forex market events in real time.",
+          "Global Economic Events Schedule",
+          "LIVE FEED",
+          "Built-in News Filter Protected"
+        ]
+      },
+      {
+        "source": "src/app/forex-heat-map/page.jsx",
+        "section": "Forex Heat Map",
+        "blocks": [
+          "Real-Time Currency Strength Matrix",
+          "Live Currency Heat Map",
+          "Monitor live currency pair momentum, volatility shifts, and relative market strength across major, minor, and exotic pairs.",
+          "Global Currency Strength & Pair Volatility Heat Map",
+          "LIVE FEED",
+          "Multi-Pair AI Market Tracker"
+        ]
+      }
+    ]
+  },
+  "risk-calculator": {
+    "title": "Trading Risk Calculator",
+    "route": "/",
+    "sections": [
+      {
+        "source": "src/components/TradingRiskCalculator.jsx",
+        "section": "Risk Calculator",
+        "blocks": [
+          "1 Month",
+          "3 Months",
+          "6 Months",
+          "1 Year",
+          "Risk & Profit Calculator",
+          "Prop Firm Challenge Mode • 5% Daily / 10% Max DD GuardLive Account Mode • Simple Risk & Growth Estimator",
+          "Live",
+          "Prop Firm",
+          "Investment ($)",
+          "$k",
+          "Risk Level",
+          "% Risk",
+          "Time Period",
+          "Daily Cap: • Max DD: Select 1M, 3M, 6M or 1Y to preview return",
+          "Risk () exceeds typical 5% daily challenge limit ().",
+          "Risk Per Trade (%)",
+          "Est. Profit ()",
+          "Conservative:",
+          "Projected Total ()",
+          "Capital + Target Profit",
+          "Estimates are for risk planning only and do not guarantee future trading results."
+        ]
+      }
+    ]
+  },
+  "site-info": {
+    "title": "Site Navigation, Contact Channels & Disclaimers",
+    "route": "*",
+    "sections": [
+      {
+        "source": "src/components/shared/footer.jsx",
+        "section": "Footer",
+        "blocks": [
+          "Trade smarter with BLACKDIAMONDEA. We provide high-performance MT4 & MT5 Expert Advisors (EAs) and advanced Forex trading solutions built with precision, reliability, and institutional risk discipline.",
+          "Contact & VIP Support",
+          "Risk Disclaimer for BLACKDIAMONDEA Users",
+          "Trading Forex and other leveraged financial instruments carries a high level of risk and may result in the partial or total loss of your invested capital. Please ensure that you fully understand the risks involved and carefully consider your investment objectives, financial situation, and trading experience before participating in the financial markets.",
+          "If you are uncertain whether trading is appropriate for you, we strongly recommend seeking independent financial advice from a qualified professional. Past performance, testimonials, and historical results are not reliable indicators of future performance. We do not guarantee any specific profits or outcomes, and individual trading results may vary.",
+          "Legal Disclaimer",
+          "This website is not affiliated with, endorsed by, or associated with MetaQuotes, Facebook, Google, TikTok, or any other third-party companies mentioned herein. All product names, trademarks, logos, and brand names are the property of their respective owners and are used solely for identification purposes.",
+          "The information provided on this website is for educational and informational purposes only and should not be considered financial, investment, tax, or legal advice. Always consult with a qualified professional before making any trading or investment decisions.",
+          "Website DisclaimerRisk DisclaimerRefund PolicyCookie PolicySoftware License AgreementAnti-Money Laundering (AML) Policy",
+          "© BLACKDIAMONDEA|Privacy Policy|Terms & Condition|FAQs"
+        ]
+      },
+      {
+        "source": "src/components/shared/header.jsx",
+        "section": "Header Navigation",
+        "blocks": [
+          "Home",
+          "Special Pro Tools",
+          "Brokers",
+          "Live Chart",
+          "Live Forex Chart",
+          "Economic Calendar",
+          "Forex Heat Map",
+          "Contact",
+          "Get Free AI",
+          "Join Telegram Channel"
+        ]
+      },
+      {
+        "source": "src/components/shared/social-media.jsx",
+        "section": "Social Media Channels",
+        "blocks": [
+          "Facebook",
+          "YouTube",
+          "Instagram",
+          "X/Twitter"
+        ]
+      }
+    ]
+  },
+  "about": {
+    "title": "About Us",
+    "route": "/about-us",
+    "sections": [
+      {
+        "source": "src/app/about-us/page.jsx",
+        "section": "About Us",
+        "blocks": [
+          "About Us Page"
+        ]
+      }
+    ]
+  },
+  "services": {
+    "title": "Services",
+    "route": "/services",
+    "sections": [
+      {
+        "source": "src/app/services/page.jsx",
+        "section": "Services",
+        "blocks": [
+          "Services Page"
+        ]
+      }
+    ]
+  },
+  "client-reviews": {
+    "title": "Client Reviews",
+    "route": "/client-reviews",
+    "sections": [
+      {
+        "source": "src/app/client-reviews/page.jsx",
+        "section": "Client Reviews",
+        "blocks": [
+          "Client Reviews Page"
+        ]
+      }
+    ]
+  },
+  "privacy-policy": {
+    "title": "Privacy Policy",
+    "route": "/privacy-policy",
+    "sections": [
+      {
+        "source": "src/app/privacy-policy/page.jsx",
+        "section": "Privacy Policy",
+        "blocks": [
+          "Information We Collect\nWe may collect the following types of information:\nPersonal Information\nFull Name\nEmail Address\nPhone Number (if provided)\nBilling Address\nCountry\nPayment Information (processed securely by third-party payment providers)\nTechnical Information\nIP Address\nBrowser Type\nDevice Information\nOperating System\nLanguage Preferences\nTime Zone\nWebsite Usage Data\nTechnical & Support Information\nIf required for technical support, we may collect:\nMT4/MT5 Account Number\nBroker Name\nVPS Information\nTrading Logs\nError Reports\nWe never request your trading account password or investor password unless absolutely necessary for support purposes.",
+          "How We Use Your Information\nWe use your information to:\nProcess orders\nDeliver digital products\nVerify payments\nProvide customer support\nImprove our website\nImprove software performance\nRespond to inquiries\nDetect fraud and abuse\nComply with legal obligations",
+          "Cookies\nOur website may use cookies and similar technologies to:\nImprove user experience\nRemember user preferences\nAnalyze website traffic\nImprove website performance\nMeasure marketing effectiveness\nYou may disable cookies through your browser settings; however, certain features of the website may not function properly.",
+          "Payment Information\nPayments are processed by secure third-party payment providers.\nWe do not store your:\nCredit Card Number\nDebit Card Number\nCVV\nBanking Passwords\nPayment information is handled according to the security standards of the payment processor.",
+          "Data Sharing\nWe do not sell, rent, or trade your personal information.\nYour information may only be shared with trusted third parties when necessary, including:\nPayment processors\nHosting providers\nEmail service providers\nTechnical support providers\nLegal authorities when required by law",
+          "Data Security\nWe implement appropriate technical and organizational measures to protect your information against:\nUnauthorized access\nData loss\nAlteration\nMisuse\nDisclosure\nHowever, no method of internet transmission or electronic storage is 100% secure.",
+          "Data Retention\nWe retain personal information only for as long as necessary to:\nProvide our services\nMaintain customer accounts\nComply with legal obligations\nResolve disputes\nEnforce agreements\nAfter this period, information may be securely deleted.",
+          "Your Rights\nDepending on your location, you may have the right to:\nAccess your personal information\nCorrect inaccurate information\nRequest deletion of your data\nRestrict processing\nObject to certain processing activities\nRequest a copy of your personal data\nAfter this period, information may be securely deleted.",
+          "Third-Party Services\nOur website may contain links or integrations with third-party services, including:\nMetaTrader\nTrading Brokers\nPayment Providers\nGoogle Analytics\nCloudflare\nWe are not responsible for the privacy practices of third-party websites or services.",
+          "Children's Privacy\nOur services are intended only for individuals who are at least 18 years old.\nWe do not knowingly collect personal information from children.\nIf we become aware that a child has submitted personal information, we will promptly delete it.",
+          "International Data Transfers\nYour information may be processed or stored in countries outside your country of residence.\nBy using our services, you consent to such transfers where permitted by applicable law.",
+          "Changes to This Privacy Policy\nWe may update this Privacy Policy from time to time.\nAny changes will become effective immediately after publication on this website.\nContinued use of our services after updates constitutes acceptance of the revised Privacy Policy.",
+          "Contact Us\nIf you have any questions regarding this Privacy Policy or how we process your personal information, please contact us using the official contact details provided on the BlackDiamondEA website.",
+          "Data Protection & Client Confidentiality",
+          "Privacy Policy",
+          "Effective Date: August 4, 2026•Last Updated: August 4, 2026",
+          "At BlackDiamondEA (\"Company\", \"we\", \"our\", or \"us\"), we respect your privacy and are committed to protecting your personal information.",
+          "This Privacy Policy explains how we collect, use, store, and protect your information when you visit our website, purchase our products, or use our services.",
+          "By accessing or using our website, you agree to the collection and use of information in accordance with this Privacy Policy.",
+          "Policy Sections ()",
+          "Collapse AllExpand All"
+        ]
+      }
+    ]
+  },
+  "terms-condition": {
+    "title": "Terms & Conditions",
+    "route": "/terms-condition",
+    "sections": [
+      {
+        "source": "src/app/terms-condition/page.jsx",
+        "section": "Terms & Conditions",
+        "blocks": [
+          "Eligibility\nYou must be at least 18 years old and legally capable of entering into binding agreements in your country of residence.\nBy using our services, you confirm that you satisfy these requirements.",
+          "Products and Services\nBlackDiamondEA provides digital trading software, Expert Advisors (EA), indicators, tools, educational materials, and related digital products.\nAll products are provided for lawful use only and are intended for users who understand the risks associated with financial markets.",
+          "No Financial Advice\nThe information, software, documentation, videos, and educational materials provided by BlackDiamondEA are for informational and educational purposes only.\nNothing on this website constitutes:\nFinancial advice\nInvestment advice\nTrading advice\nLegal advice\nTax advice\nUsers should always conduct their own research and consult qualified financial professionals before making investment decisions.",
+          "Risk Warning\nForex, CFDs, Futures, Commodities, Stocks, Cryptocurrencies, and other leveraged financial instruments involve a high level of risk.\nTrading may result in partial or complete loss of your investment.\nPast performance does not guarantee future results.\nYou acknowledge and accept these risks before using any BlackDiamondEA products.",
+          "User Responsibilities\nUsers agree to:\nUse the software legally.\nMaintain the security of their trading accounts.\nMonitor automated trading activities.\nMaintain stable internet and VPS connections where applicable.\nUse appropriate risk management.\nYou are solely responsible for every trade executed on your trading account.",
+          "Software License\nPurchasing a BlackDiamondEA license grants you a limited, non-exclusive, non-transferable license to use the software.\nYou may not:\nCopy the software\nModify the software\nReverse engineer the software\nShare license files\nResell the software\nRedistribute the software\nPublish source code\nBypass licensing protections\nViolation may result in immediate license termination without refund.",
+          "Intellectual Property\nAll software, trademarks, logos, website content, graphics, documentation, videos, source code, strategies, and branding remain the exclusive intellectual property of BlackDiamondEA.\nNo ownership rights are transferred through purchase.",
+          "Orders and Payments\nAll prices are displayed in the applicable currency.\nPayment must be completed before product delivery.\nWe reserve the right to refuse or cancel any order suspected of fraud or abuse.",
+          "Digital Product Delivery\nDigital products are delivered electronically.\nDelivery times may vary depending on payment verification.\nCustomers are responsible for providing a valid email address and accurate account information.",
+          "Account Security\nCustomers are responsible for maintaining the confidentiality of their accounts, passwords, licenses, VPS, MetaTrader accounts, and devices.\nBlackDiamondEA is not responsible for unauthorized access caused by customer negligence.",
+          "Limitation of Liability\nTo the maximum extent permitted by applicable law, BlackDiamondEA shall not be liable for:\nTrading losses\nLoss of profits\nMissed trading opportunities\nBroker errors\nVPS failures\nInternet interruptions\nPower outages\nThird-party software failures\nData loss\nIndirect or consequential damages\nYour use of our software is entirely at your own risk.",
+          "Third-Party Services\nOur website and software may integrate with third-party providers including:\nMetaTrader\nVPS providers\nPayment processors\nBrokers\nAnalytics services\nWe are not responsible for the availability, performance, or actions of third-party services.",
+          "Suspension and Termination\nWe reserve the right to suspend or terminate any license or account without prior notice if a user:\nViolates these Terms\nUses fraudulent payment methods\nShares licensed software\nAttempts unauthorized access\nMisuses our services",
+          "Disclaimer of Warranties\nAll products and services are provided on an \"AS IS\" and \"AS AVAILABLE\" basis.\nWe make no guarantees regarding:\nProfitability\nPerformance\nCompatibility with every broker\nContinuous uptime\nError-free operation",
+          "Governing Law\nThese Terms shall be governed and interpreted in accordance with the applicable laws specified by BlackDiamondEA.\nAny disputes arising under these Terms shall be resolved in the appropriate courts having jurisdiction.",
+          "Changes to These Terms\nWe reserve the right to modify these Terms at any time.\nUpdated versions become effective immediately upon publication on this website.\nContinued use of our services constitutes acceptance of the revised Terms.",
+          "Contact\nIf you have any questions regarding these Terms and Conditions, please contact us through the official contact information published on the BlackDiamondEA website.",
+          "Platform Governance & User Agreement",
+          "Terms & Conditions",
+          "Effective Date: August 4, 2026•Last Updated: August 4, 2026",
+          "Welcome to BlackDiamondEA (\"Company\", \"we\", \"our\", or \"us\"). These Terms and Conditions govern your access to and use of our website, software products, Expert Advisors (EAs), digital services, and any related content available through our website.",
+          "By accessing our website, purchasing our products, or using our services, you acknowledge that you have read, understood, and agree to be legally bound by these Terms and Conditions. If you do not agree with these Terms, you must not access or use our website or services.",
+          "Terms & Clauses ()",
+          "Collapse AllExpand All"
+        ]
+      }
+    ]
+  },
+  "refund-policy": {
+    "title": "Refund Policy",
+    "route": "/refund-policy",
+    "sections": [
+      {
+        "source": "src/app/refund-policy/page.jsx",
+        "section": "Refund Policy",
+        "blocks": [
+          "Digital Products\nAll products sold by BlackDiamondEA, including Expert Advisors (EAs), indicators, software, licenses, digital downloads, updates, and related services, are classified as digital products.\nBecause digital products are delivered electronically and cannot be returned, all sales are considered final unless otherwise stated in this policy.",
+          "No Refund After Delivery\nOnce a license key, download link, software file, or digital product has been delivered, refunds will generally not be issued.\nThis policy exists because digital products cannot be \"returned\" after delivery.",
+          "Refund Eligibility\nA refund may only be considered under one of the following circumstances:\nDuplicate payment for the same order.\nAccidental multiple charges.\nFailure to deliver the purchased product due to a verified technical issue on our side.\nA refund is required by applicable consumer protection laws.\nAny approved refund will be processed at our sole discretion.",
+          "Non-Refundable Situations\nRefunds will not be provided for reasons including, but not limited to:\nYou changed your mind after purchase.\nYou no longer wish to trade.\nYou expected guaranteed profits.\nYou experienced trading losses.\nMarket conditions changed.\nYour broker is incompatible.\nIncorrect VPS configuration.\nInternet connection issues.\nComputer hardware or software problems.\nFailure to follow installation instructions.\nLack of trading knowledge.\nPersonal financial circumstances.",
+          "Trading Risk\nForex, CFDs, Futures, Commodities, Stocks, Cryptocurrencies, and other financial markets involve substantial risk.\nTrading losses are not grounds for a refund.\nBlackDiamondEA does not guarantee profits or specific trading performance.",
+          "Subscription Services\nIf any product is offered as a subscription, cancellation will stop future billing where applicable.\nAmounts already paid for the current subscription period are generally non-refundable unless required by law.",
+          "Chargebacks\nCustomers agree to contact BlackDiamondEA before initiating a payment dispute or chargeback.\nFraudulent or abusive chargebacks may result in:\nPermanent account suspension\nLicense termination\nRestriction from future purchases\nLegal action where permitted by law",
+          "Refund Processing\nIf a refund is approved:\nRefunds will be issued using the original payment method whenever possible.\nProcessing time may vary depending on the payment provider.\nBanking or payment processor delays are outside our control.",
+          "License Cancellation\nIf a refund is approved, BlackDiamondEA reserves the right to immediately:\nRevoke software licenses\nDisable product activation\nSuspend customer accounts\nTerminate access to updates and support",
+          "Contact Us\nIf you believe your purchase qualifies for a refund under this policy, please contact our support team using the official contact information available on the BlackDiamondEA website.\nPlease include:\nFull Name\nOrder Number\nPurchase Date\nEmail Address\nDetailed explanation of your request\nProviding complete information helps us review your request more efficiently.",
+          "Changes to This Refund Policy\nBlackDiamondEA reserves the right to modify this Refund Policy at any time.\nUpdated versions become effective immediately upon publication on our website.\nContinued use of our products and services constitutes acceptance of the revised Refund Policy.",
+          "Billing & Digital License Terms",
+          "Refund Policy",
+          "Thank you for choosing BlackDiamondEA.",
+          "This Refund Policy explains the conditions under which refunds may or may not be granted for purchases made through our website.",
+          "By purchasing any product or service from BlackDiamondEA, you acknowledge that you have read, understood, and agreed to this Refund Policy.",
+          "Policy Sections ()",
+          "Collapse AllExpand All"
+        ]
+      }
+    ]
+  },
+  "cookie-policy": {
+    "title": "Cookie Policy",
+    "route": "/cookie-policy",
+    "sections": [
+      {
+        "source": "src/app/cookie-policy/page.jsx",
+        "section": "Cookie Policy",
+        "blocks": [
+          "What Are Cookies?\nCookies are small text files that are stored on your computer, smartphone, tablet, or other device when you visit a website.\nCookies help websites remember your preferences, improve performance, enhance security, and provide a better browsing experience.",
+          "Types of Cookies We Use\nEssential Cookies\nThese cookies are necessary for the operation of our website and cannot be disabled. They enable features such as:\nSecure login\nShopping cart functionality\nLicense verification\nWebsite security\nPage navigation\nWithout these cookies, certain services may not function properly.\nPerformance and Analytics Cookies\nThese cookies help us understand how visitors interact with our website. They collect anonymous information such as:\nPages visited\nTime spent on pages\nNavigation paths\nWebsite performance\nError reports\nThis information helps us improve our website and services.\nFunctional Cookies\nThese cookies remember your preferences and settings, including:\nLanguage selection\nRegion\nBrowser preferences\nPreviously entered information\nThese cookies improve your overall user experience.\nMarketing Cookies\nMarketing cookies may be used to:\nMeasure advertising performance\nDisplay relevant advertisements\nTrack campaign effectiveness\nLimit repetitive advertisements\nThese cookies may be placed by us or trusted third-party advertising partners.",
+          "Third-Party Cookies\nOur website may use third-party services that place cookies on your device, including but not limited to:\nGoogle Analytics\nGoogle Tag Manager\nCloudflare\nPayment Processors\nLive Chat Providers\nEmail Marketing Services\nEach third-party provider maintains its own privacy and cookie practices.",
+          "Why We Use Cookies\nWe use cookies to:\nImprove website functionality\nMaintain website security\nAuthenticate users\nProcess purchases\nAnalyze website traffic\nRemember user preferences\nImprove software and services\nDetect fraudulent activity\nEnhance customer experience",
+          "Managing Cookies\nMost web browsers allow you to:\nView stored cookies\nDelete cookies\nBlock cookies\nReceive notifications before cookies are stored\nPlease note that disabling cookies may affect the functionality and performance of certain features on our website.",
+          "Cookie Retention\nSome cookies are deleted automatically when you close your browser (Session Cookies).\nOthers remain on your device for a defined period or until manually deleted (Persistent Cookies).\nThe retention period depends on the purpose of each cookie.",
+          "Do Not Track\nSome browsers offer a \"Do Not Track\" (DNT) feature.\nCurrently, there is no universally accepted standard for responding to DNT signals, and our website may not respond differently when such signals are received.",
+          "Updates to This Cookie Policy\nBlackDiamondEA may update this Cookie Policy from time to time.\nAny changes become effective immediately upon publication on our website.\nWe encourage users to review this policy periodically.",
+          "Contact Us\nIf you have any questions regarding this Cookie Policy or our use of cookies, please contact us using the official contact information available on the BlackDiamondEA website.",
+          "Transparency & Browser Preferences",
+          "Cookie Policy",
+          "Effective Date: August 4, 2026•Last Updated: August 4, 2026",
+          "This Cookie Policy explains how BlackDiamondEA (\"Company\", \"we\", \"our\", or \"us\") uses cookies and similar technologies when you visit our website.",
+          "By continuing to use our website, you consent to the use of cookies as described in this Cookie Policy, unless you disable them through your browser settings.",
+          "Policy Sections ()",
+          "Collapse AllExpand All"
+        ]
+      }
+    ]
+  },
+  "software-license-agreement": {
+    "title": "Software License Agreement",
+    "route": "/software-license-agreement",
+    "sections": [
+      {
+        "source": "src/app/software-license-agreement/page.jsx",
+        "section": "Software License Agreement",
+        "blocks": [
+          "License Grant\nSubject to compliance with this Agreement, BlackDiamondEA grants you a limited, non-exclusive, non-transferable, and revocable license to install and use the purchased software.\nOwnership of the software is not transferred to you. Only the right to use the software under this Agreement is granted.",
+          "License Activation\nEach purchased license is issued for the specific trading account(s) or activation limits specified at the time of purchase.\nLicense activation may require verification of:\nTrading Account Number\nBroker Information\nHardware Identifier\nVPS Identifier\nEmail Address\nBlackDiamondEA reserves the right to verify ownership before activating or modifying a license.",
+          "Permitted Use\nYou may:\nInstall the software on your authorized computer or VPS.\nUse the software only with your own licensed trading account(s).\nReceive updates when included with your license.\nContact customer support for technical assistance.",
+          "Prohibited Use\nYou may not:\nCopy or duplicate the software.\nReverse engineer, decompile, or disassemble the software.\nModify or alter the software.\nShare license files or activation keys.\nSell, rent, lease, sublicense, or redistribute the software.\nUpload the software to file-sharing websites.\nCircumvent licensing or security protections.\nAllow unauthorized users to access your licensed copy.\nUse the software for illegal or fraudulent activities.\nAny violation of these restrictions may result in immediate termination of your license.",
+          "VPS Usage\nUnless otherwise stated by your purchased license, installation on a Virtual Private Server (VPS) is permitted for your own trading activities.\nYou remain fully responsible for:\nVPS security\nInternet connectivity\nServer maintenance\nSoftware updates\nTrading activity\nBlackDiamondEA is not responsible for VPS downtime or failures.",
+          "License Transfer\nLicenses are personal and non-transferable.\nLicense transfers to another individual, organization, or trading account are not permitted unless expressly approved in writing by BlackDiamondEA.",
+          "Updates and Improvements\nWe may release:\nBug fixes\nPerformance improvements\nSecurity updates\nFeature enhancements\nCompatibility updates\nSome updates may be provided free of charge, while major upgrades or new versions may require an additional purchase.",
+          "Technical Support\nTechnical support is provided only to customers holding a valid license.\nSupport includes assistance with:\nInstallation\nActivation\nBasic configuration\nTechnical troubleshooting\nSupport does not include:\nTrading advice\nInvestment recommendations\nAccount management\nBroker disputes",
+          "Intellectual Property\nThe software, algorithms, trading logic, source code, documentation, trademarks, graphics, and related materials remain the exclusive property of BlackDiamondEA.\nNo ownership rights are transferred through the purchase of a license.",
+          "Monitoring and Compliance\nBlackDiamondEA reserves the right to verify license authenticity and investigate suspected misuse, fraud, piracy, or unauthorized distribution.\nFailure to comply with this Agreement may result in:\nLicense suspension\nLicense revocation\nAccount termination\nPermanent ban from future purchases",
+          "Disclaimer of Warranty\nThe software is provided on an \"AS IS\" and \"AS AVAILABLE\" basis.\nBlackDiamondEA makes no warranties regarding:\nProfitability\nContinuous operation\nCompatibility with every broker\nError-free performance\nUninterrupted service\nUse of the software is entirely at your own risk.",
+          "Limitation of Liability\nTo the fullest extent permitted by law, BlackDiamondEA shall not be liable for:\nTrading losses\nLoss of profits\nMissed opportunities\nBroker execution issues\nVPS failures\nInternet outages\nHardware failures\nSoftware incompatibilities\nData loss\nIndirect or consequential damages",
+          "License Termination\nBlackDiamondEA reserves the right to terminate any license immediately if:\nThis Agreement is violated.\nPayment fraud or chargebacks occur.\nUnauthorized distribution is detected.\nLicense sharing is discovered.\nThe software is used for unlawful purposes.\nUpon termination, you must immediately cease using the software and delete all copies in your possession.",
+          "Governing Law\nThis Agreement shall be governed by and interpreted in accordance with the applicable laws governing BlackDiamondEA.\nAny disputes arising from this Agreement shall be resolved in the appropriate courts with competent jurisdiction.",
+          "Changes to This Agreement\nBlackDiamondEA may modify this Software License Agreement at any time.\nThe latest version will be published on our website and becomes effective immediately upon publication.\nContinued use of the software after any update constitutes acceptance of the revised Agreement.",
+          "Contact Us\nIf you have any questions regarding this Software License Agreement, please contact us using the official contact information available on the BlackDiamondEA website.",
+          "End-User Software & IP Terms",
+          "Software License Agreement",
+          "Effective Date: August 4, 2026•Last Updated: August 4, 2026",
+          "This Software License Agreement (\"Agreement\") is entered into between BlackDiamondEA (\"Company\", \"Licensor\", \"we\", \"our\", or \"us\") and the individual or entity (\"User\", \"Customer\", \"Licensee\", or \"you\") purchasing, downloading, installing, or using our software.",
+          "By purchasing, downloading, installing, activating, or using any BlackDiamondEA software, you agree to be legally bound by this Agreement.",
+          "Agreement Clauses ()",
+          "Collapse AllExpand All"
+        ]
+      }
+    ]
+  },
+  "anti-money-laundering-policy": {
+    "title": "Anti-Money Laundering (AML) Policy",
+    "route": "/anti-money-laundering-policy",
+    "sections": [
+      {
+        "source": "src/app/anti-money-laundering-policy/page.jsx",
+        "section": "Anti-Money Laundering (AML) Policy",
+        "blocks": [
+          "Purpose\nThe purpose of this Policy is to:\nPrevent money laundering and terrorist financing.\nProtect BlackDiamondEA from fraudulent activity.\nVerify the identity of customers when necessary.\nComply with applicable laws and regulations where required.\nMaintain a secure business environment.",
+          "Scope\nThis Policy applies to all customers who purchase, subscribe to, or otherwise use BlackDiamondEA products and services.\nIt also applies to all payment methods accepted through our website.",
+          "Customer Identification (KYC)\nTo protect our business and customers, we may request identity verification before or after processing an order.\nVerification may include one or more of the following:\nFull legal name\nResidential address\nEmail address\nPhone number\nGovernment-issued photo identification (Passport, National ID Card, or Driver's License)\nProof of address (such as a recent utility bill or bank statement)\nPayment verification where appropriate\nVerification requirements may vary depending on the nature of the transaction and applicable legal obligations.",
+          "Identity Verification\nBlackDiamondEA reserves the right to verify customer identity whenever we reasonably believe verification is necessary.\nVerification may be requested if:\nSuspicious activity is detected.\nMultiple payment attempts occur.\nHigh-value purchases are made.\nFraud prevention checks require additional information.\nA payment processor requests verification.\nApplicable laws or regulations require identity confirmation.\nFailure to complete verification may result in delayed or cancelled orders.",
+          "Prohibited Activities\nCustomers must not use BlackDiamondEA products or services for any unlawful purpose, including but not limited to:\nMoney laundering\nTerrorist financing\nFraud\nIdentity theft\nPayment fraud\nChargeback abuse\nUse of stolen payment methods\nSanctions evasion\nAny activity prohibited under applicable law",
+          "Payment Monitoring\nWe reserve the right to review transactions for unusual or suspicious activity.\nExamples include:\nMultiple failed payment attempts\nRepeated purchases using different payment methods\nTransactions with inconsistent customer information\nUnusual purchasing patterns\nPayments flagged by our payment providers\nWhere appropriate, we may request additional verification before completing an order.",
+          "Refusal or Cancellation of Orders\nBlackDiamondEA reserves the right to refuse, suspend, or cancel any order if we reasonably suspect:\nFraudulent activity\nFalse identity information\nUnauthorized payment methods\nViolation of this Policy\nViolation of applicable laws or regulations\nWe are not obligated to disclose the specific reasons for security-related decisions where doing so could compromise fraud prevention measures.",
+          "Record Retention\nWhere required by law or for legitimate business purposes, we may retain customer identification and transaction records for an appropriate period.\nRecords are stored securely and accessed only by authorized personnel.",
+          "Data Protection\nAny personal information collected for AML or KYC purposes will be processed in accordance with our Privacy Policy.\nWe implement reasonable administrative, technical, and organizational safeguards to protect customer information.",
+          "Reporting Suspicious Activity\nWhere required by applicable law, BlackDiamondEA may report suspicious transactions or activities to competent governmental or regulatory authorities.\nWe may also cooperate with law enforcement agencies and payment service providers during investigations.",
+          "International Compliance\nCustomers are responsible for ensuring that their purchase and use of our products comply with the laws and regulations of their country or jurisdiction.\nBlackDiamondEA reserves the right to restrict or refuse service in jurisdictions where providing our products would violate applicable laws or sanctions.",
+          "Policy Updates\nWe reserve the right to amend or update this AML & KYC Policy at any time.\nAny changes become effective immediately upon publication on our website.\nYour continued use of our products and services constitutes acceptance of the updated Policy.",
+          "Contact Us\nIf you have any questions regarding this AML & KYC Policy, please contact us using the official contact information provided on the BlackDiamondEA website.",
+          "Regulatory Compliance & Security",
+          "Anti-Money Laundering (AML) & Know Your Customer (KYC) Policy",
+          "Effective Date: August 4, 2026•Last Updated: August 4, 2026",
+          "BlackDiamondEA (\"Company\", \"we\", \"our\", or \"us\") is committed to maintaining the highest standards of integrity, transparency, and regulatory compliance. This Anti-Money Laundering (AML) and Know Your Customer (KYC) Policy outlines the measures we take to help prevent our website, products, and services from being used for money laundering, terrorist financing, fraud, or other unlawful activities.",
+          "By purchasing or using our products and services, you agree to comply with this Policy.",
+          "Policy Sections ()",
+          "Collapse AllExpand All"
+        ]
+      }
+    ]
+  },
+  "website-disclaimer": {
+    "title": "Website Disclaimer",
+    "route": "/website-disclaimer",
+    "sections": [
+      {
+        "source": "src/app/website-disclaimer/page.jsx",
+        "section": "Website Disclaimer",
+        "blocks": [
+          "No Financial Advice\nBlackDiamondEA is not a registered investment adviser, financial adviser, broker-dealer, commodity trading advisor (CTA), or portfolio manager.\nNothing on this website should be interpreted as:\nFinancial advice\nInvestment advice\nTrading advice\nLegal advice\nTax advice\nAccounting advice\nAny trading or investment decision is made solely at your own discretion and risk.",
+          "No Guarantee of Results\nBlackDiamondEA does not guarantee:\nProfits\nWinning trades\nAccount growth\nSpecific returns\nConsistent monthly income\nFinancial success\nEvery trader's results will differ depending on experience, market conditions, broker execution, risk management, and numerous other factors.",
+          "Educational Purpose Only\nAll information available on this website is provided solely for educational and informational purposes.\nNothing contained on this website constitutes a recommendation to buy, sell, or hold any financial instrument.",
+          "Trading Risk\nTrading Forex, CFDs, Futures, Stocks, Commodities, Cryptocurrencies, and other financial instruments involves substantial risk.\nYou may lose all or part of your invested capital.\nNever trade with money that you cannot afford to lose.",
+          "Past Performance Disclaimer\nPast performance, historical results, backtests, forward tests, screenshots, testimonials, or trading examples do not guarantee future performance.\nFuture market conditions may produce significantly different results.",
+          "Hypothetical Performance\nAny simulated, hypothetical, or backtested trading results displayed on this website have inherent limitations.\nBecause these results are not based on actual live trading, they may not accurately reflect the impact of market conditions, liquidity, slippage, commissions, spreads, execution delays, or psychological factors.",
+          "Third-Party Services\nBlackDiamondEA may reference or integrate third-party services, including:\nForex Brokers\nMetaTrader Platforms\nVPS Providers\nPayment Processors\nAnalytics Services\nCloud Hosting Providers\nWe are not responsible for the products, services, policies, availability, security, or performance of any third-party provider.",
+          "Software Usage\nOur Expert Advisors and software are tools designed to assist traders.\nUsers remain fully responsible for:\nMonitoring their trading accounts\nManaging risk\nReviewing trade execution\nMaintaining internet connectivity\nMaintaining VPS availability\nChoosing compatible brokers\nAutomated software should never be considered a substitute for responsible trading practices.",
+          "Website Availability\nWhile we strive to keep our website available at all times, we do not guarantee uninterrupted access.\nThe website may become temporarily unavailable due to:\nScheduled maintenance\nTechnical failures\nServer outages\nInternet disruptions\nSecurity incidents\nThird-party service interruptions",
+          "Accuracy of Information\nWe make reasonable efforts to ensure that the information published on our website is accurate and up to date.\nHowever, we do not warrant that all information is complete, accurate, reliable, or free from errors.\nInformation may be updated or changed without prior notice.",
+          "External Links\nOur website may contain links to external websites for your convenience.\nBlackDiamondEA does not control or endorse the content, services, or privacy practices of external websites and accepts no responsibility for them.",
+          "Limitation of Liability\nTo the maximum extent permitted by applicable law, BlackDiamondEA shall not be liable for any direct, indirect, incidental, consequential, special, or punitive damages arising from:\nUse of this website\nUse of our software\nTrading losses\nLost profits\nBusiness interruption\nData loss\nTechnical failures\nThird-party services\nDelayed or failed trade execution\nYour use of this website and our products is entirely at your own risk.",
+          "Regulatory Compliance\nUsers are responsible for ensuring that their use of our website, software, and services complies with all applicable laws and regulations in their country or jurisdiction.\nBlackDiamondEA does not represent that its products are lawful or suitable in every jurisdiction.",
+          "Changes to This Disclaimer\nWe reserve the right to update or modify this Disclaimer at any time without prior notice.\nThe latest version will always be published on our website.\nContinued use of the website after any update constitutes acceptance of the revised Disclaimer.",
+          "Contact Us\nIf you have any questions regarding this Website Disclaimer, please contact us using the official contact information available on the BlackDiamondEA website.",
+          "Official Notice & Information Policy",
+          "Website Disclaimer",
+          "Effective Date: August 4, 2026•Last Updated: August 4, 2026",
+          "The information, software, Expert Advisors (EAs), indicators, educational materials, documentation, videos, and all other content provided on BlackDiamondEA (\"Company\", \"we\", \"our\", or \"us\") are offered for general informational and educational purposes only.",
+          "By accessing or using this website, you acknowledge and agree to the terms of this Disclaimer.",
+          "Disclaimer Sections ()",
+          "Collapse AllExpand All"
+        ]
+      }
+    ]
+  },
+  "risk-disclaimer": {
+    "title": "Risk Disclaimer",
+    "route": "/risk-disclaimer",
+    "sections": [
+      {
+        "source": "src/app/risk-disclaimer/page.jsx",
+        "section": "Risk Disclaimer",
+        "blocks": [
+          "High-Risk Investment Warning\nTrading in Forex, CFDs, Futures, Commodities, Stocks, Cryptocurrencies, and other leveraged financial instruments involves substantial risk.\nTrading is highly speculative and may not be suitable for every investor.\nYou may lose part or all of your invested capital.\nOnly trade with funds that you can afford to lose.",
+          "No Guarantee of Profit\nBlackDiamondEA does not guarantee:\nProfitable trading results\nConsistent returns\nFinancial success\nWinning trades\nFuture account growth\nAny examples, screenshots, statistics, backtests, forward tests, or demonstrations are provided for informational purposes only.\nIndividual trading results will vary.",
+          "Past Performance\nPast performance is not a reliable indicator of future performance.\nHistorical results, simulations, and previous trading records should never be interpreted as guarantees of future profitability.",
+          "Hypothetical Performance\nAny hypothetical, simulated, or backtested trading results have inherent limitations.\nBecause such results do not represent actual trading, they may overestimate or underestimate market conditions, liquidity, slippage, spreads, execution quality, or other trading factors.\nActual results may differ significantly.",
+          "Automated Trading Risk\nBlackDiamondEA software is designed to automate certain trading activities.\nHowever, automated trading carries additional risks, including but not limited to:\nInternet failures\nVPS interruptions\nBroker execution delays\nSlippage\nSpread widening\nServer outages\nPlatform crashes\nPrice gaps\nConnection failures\nMarket volatility\nUsers should continuously monitor their trading accounts.",
+          "Broker Responsibility\nExecution quality depends on your selected broker.\nBlackDiamondEA is not responsible for:\nBroker pricing\nOrder execution\nRequotes\nSlippage\nDelayed execution\nStop-out events\nBroker restrictions\nLiquidity issues",
+          "User Responsibility\nYou are solely responsible for:\nYour trading decisions\nRisk management\nPosition sizing\nBroker selection\nVPS maintenance\nInternet connectivity\nMonitoring open positions\nCompliance with local laws and regulations",
+          "Educational Purpose\nThe software, documentation, tutorials, videos, and educational materials provided by BlackDiamondEA are intended for educational and informational purposes only.\nNothing provided by BlackDiamondEA should be interpreted as financial, investment, legal, or tax advice.",
+          "Third-Party Services\nBlackDiamondEA may work with or integrate third-party services such as:\nMetaTrader\nVPS providers\nForex brokers\nPayment processors\nAnalytics platforms\nWe are not responsible for the services, availability, policies, or actions of any third party.",
+          "Regulatory Compliance\nUsers are responsible for ensuring that the use of our software complies with the laws and regulations applicable in their country or jurisdiction.\nBlackDiamondEA makes no representation that its products are legal or appropriate for use in every country.",
+          "Limitation of Liability\nTo the fullest extent permitted by applicable law, BlackDiamondEA shall not be liable for any direct, indirect, incidental, special, consequential, or punitive damages arising from:\nTrading losses\nLoss of profits\nMissed trading opportunities\nData loss\nSoftware interruptions\nBroker failures\nVPS failures\nInternet outages\nHardware failures\nFinancial losses of any kind\nYour use of our products is entirely at your own risk.",
+          "Acceptance of Risk\nBy purchasing, downloading, installing, or using any BlackDiamondEA product or service, you expressly acknowledge that:\nYou understand the risks of financial market trading.\nYou accept full responsibility for your trading activities.\nYou release BlackDiamondEA from liability for trading outcomes or financial losses resulting from the use of its products and services.",
+          "Changes to This Disclaimer\nBlackDiamondEA reserves the right to modify or update this Risk Disclaimer at any time without prior notice.\nThe latest version will always be available on our website.\nYour continued use of our products and services constitutes acceptance of any revised version.",
+          "Contact Us\nIf you have any questions regarding this Risk Disclaimer, please contact us using the official contact information published on the BlackDiamondEA website.",
+          "Financial Market Risk Disclosure",
+          "Risk Disclaimer",
+          "Effective Date: August 4, 2026•Last Updated: August 4, 2026",
+          "Please read this Risk Disclaimer carefully before purchasing, downloading, installing, or using any products or services provided by BlackDiamondEA (\"Company\", \"we\", \"our\", or \"us\").",
+          "By accessing our website or using our software, you acknowledge that you have read, understood, and accepted all risks described in this disclaimer.",
+          "Disclaimer Sections ()",
+          "Collapse AllExpand All"
+        ]
+      }
+    ]
+  },
+  "_curated": [
+    {
+      "id": "site-contact-facts",
+      "route": "*",
+      "title": "Official Contact Channels & Website",
+      "text": "Page: Official BlackDiamondEA Contact Channels & Website\nWebsite: https://app.blackdiamondea.info (also referred to as BLACKDIAMONDEA / BlackDiamond Special EA).\nSupport Telegram: @bdeaspecial — https://t.me/bdeaspecial\nTelegram channel: @bdspecialea — https://t.me/bdspecialea\nSupport email: support@blackdiamondea.info\nSupport is described on the site as 24/7 VIP support. Contact channels also include Facebook, Instagram, YouTube, X (Twitter) and Email; the site does not publish a phone number.\nOfficial website, Facebook, Skype, Email and Telegram are the only places where BlackDiamond Special EA is sold (per FAQ)."
+    },
+    {
+      "id": "checkout-payment-facts",
+      "route": "/checkout, /checkout/payment/*",
+      "title": "How Checkout & Payment Works (BlackDiamond Special EA)",
+      "text": "Page: How Checkout & Payment Works (/checkout and /checkout/payment/*)\nHow to order a BlackDiamond Special EA plan:\n1. Go to /pricing and choose a plan (BlackDiamond Essential $299, BlackDiamond Duo $699, or BlackDiamond Ultra $2,499). Clicking Buy Now takes you to /checkout with the plan and price pre-filled.\n2. On /checkout, enter your name, email, phone number, and select a payment method. Paid orders are saved with a pending status and generate an Order ID (format ORD-<timestamp>).\n3. You are redirected to that payment method's instruction page (/checkout/payment/card, /checkout/payment/paypal, /checkout/payment/stripe, /checkout/payment/crypto, /checkout/payment/bank, /checkout/payment/skrill, or /checkout/payment/perfect).\n4. On the payment page you see your plan, amount, Order ID, and the exact payment details (card reference, PayPal email, Stripe link, crypto network + wallet address, bank transfer via admin, Skrill, or Perfect Money account). The chatbot does not display wallet addresses or payment account identifiers; always copy them from the official payment page shown after checkout.\n5. After paying, contact support (support@blackdiamondea.info, Telegram @bdeaspecial, or social channels) and provide your Order ID and payment proof/Transaction ID. You can switch payment method from the dropdown on any payment page without re-entering your order.\nAccepted payment methods: Visa / Mastercard, PayPal, Stripe, Cryptocurrency (the crypto page lists Bitcoin (BTC) and USDT (TRC-20)), Bank Transfer (bank details are provided by the admin via Telegram), Skrill, and Perfect Money.\nThere is no automatic payment gateway verification: payments are verified manually, orders stay pending until confirmed, and the EA files/instructions are emailed after confirmation (FAQ says within 24 hours, usually 1-2 hours)."
+    },
+    {
+      "id": "pro-tools-checkout-facts",
+      "route": "/pro-tools-checkout",
+      "title": "How to Buy Special Pro Tools (Checkout Flow)",
+      "text": "Page: How to Buy Special Pro Tools (/pro-tools-checkout)\nSpecial Pro Tools can be bought as a single tool ($39-$59), as the 1-Year Bundle (all 5 tools, $99, 12 months access + updates), or as the Lifetime Bundle (all 5 tools, $149, lifetime access + updates).\nCheckout flow: choose a plan (single tool / 1-year bundle / lifetime bundle), select your payment method (PayPal, Visa / Mastercard, Stripe, or USDT TRC20), fill in first name, last name, email, trading terminal (MT4 or MT5) and account number, accept the Software License Agreement, then open the payment popup and pay using the shown payment detail.\nAfter paying, copy the payment detail (or reference), paste your Transaction ID / Payment Reference, and click Confirm & Send to Telegram. This opens a pre-filled Telegram message to @bdeaspecial (https://t.me/bdeaspecial) for license activation. Pro Tools orders are completed through Telegram and are not stored in the website order system.\nFor PayPal Pro Tools payments, the site notes to send payment as Friends and Family only; Goods and Services payments are not accepted."
+    }
+  ]
+}
