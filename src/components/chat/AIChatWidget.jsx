@@ -241,7 +241,7 @@ function BotAvatar({ compact = false }) {
   );
 }
 
-function BlackDiamond3DCanvas({ isThinking }) {
+function Authentic3DBlackDiamond({ isThinking }) {
   const canvasRef = useRef(null);
   const thinkingRef = useRef(isThinking);
   thinkingRef.current = isThinking;
@@ -253,34 +253,27 @@ function BlackDiamond3DCanvas({ isThinking }) {
     if (!ctx) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const size = 116;
+    const size = 120;
     canvas.width = size * dpr;
     canvas.height = size * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Exact facets from b13c10-1-final.png: table apex, crown, girdle, tip
+    // Exact facets matching b13c10-1-final.png & 24330017-e988-560c-8a28-ce1ca5fc7a00.png
+    // Crown, Girdle, Pavilion tip and kite facets
     const apex = [0, -32, 0];
-    const crownRadius = 20;
-    const girdleRadius = 32;
-    const crownY = -12;
+    const crownRadius = 19;
+    const girdleRadius = 33;
+    const crownY = -14;
     const girdleY = -1;
-    const tip = [0, 40, 0];
+    const tip = [0, 39, 0];
     const sides = 8;
 
     const crownRing = [];
     const girdleRing = [];
     for (let i = 0; i < sides; i++) {
       const a = (i / sides) * Math.PI * 2;
-      crownRing.push([
-        Math.cos(a) * crownRadius,
-        crownY,
-        Math.sin(a) * crownRadius,
-      ]);
-      girdleRing.push([
-        Math.cos(a) * girdleRadius,
-        girdleY,
-        Math.sin(a) * girdleRadius,
-      ]);
+      crownRing.push([Math.cos(a) * crownRadius, crownY, Math.sin(a) * crownRadius]);
+      girdleRing.push([Math.cos(a) * girdleRadius, girdleY, Math.sin(a) * girdleRadius]);
     }
 
     const faces = [];
@@ -309,7 +302,7 @@ function BlackDiamond3DCanvas({ isThinking }) {
       const scale = fov / (fov + z + 65);
       return {
         x: size / 2 + x * scale,
-        y: size / 2 + 1 + (y + bounceY) * scale,
+        y: size / 2 + (y + bounceY) * scale,
         z,
       };
     };
@@ -326,39 +319,53 @@ function BlackDiamond3DCanvas({ isThinking }) {
       return [v[0] / len, v[1] / len, v[2] / len];
     };
     const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    const lightDir = norm([0.6, -0.7, 0.9]);
+    const lightDir = norm([0.5, -0.7, 0.8]);
 
     let rafId = 0;
     let angleY = 0.35;
     const startTime = performance.now();
 
+    // Eye direction states (looking left, right, blinking, smile)
+    let eyeLookX = 0;
+    let nextLookTime = 0;
+
     const render = (now) => {
       const t = (now - startTime) / 1000;
-      const speed = thinkingRef.current ? 0.038 : 0.013;
+      const speed = thinkingRef.current ? 0.038 : 0.012;
       angleY += speed;
-      const tiltX = 0.22 + Math.sin(t * 1.3) * 0.05;
-      const bounceY = Math.sin(t * 2.3) * 4.2;
+      const tiltX = 0.22 + Math.sin(t * 1.3) * 0.04;
+      const bounceY = Math.sin(t * 2.3) * 3.8;
+
+      // Update look direction every 2-3 seconds
+      if (now > nextLookTime) {
+        eyeLookX = (Math.random() - 0.5) * 3.2; // subtle left/right looking
+        nextLookTime = now + 1800 + Math.random() * 1600;
+      }
 
       ctx.clearRect(0, 0, size, size);
 
-      // Deep dark ground shadow
-      const shadowScale = 1 - Math.max(0, -bounceY) * 0.035;
+      // 1. Diamond's glowing crystalline reflection on base (instead of black shadow)
       ctx.save();
-      ctx.fillStyle = "rgba(10, 10, 15, 0.45)";
-      ctx.beginPath();
-      ctx.ellipse(
+      const glowScale = 1 + Math.sin(t * 3) * 0.12;
+      const glowGrad = ctx.createRadialGradient(
         size / 2,
-        size - 8,
-        25 * shadowScale,
-        4.2 * shadowScale,
+        size - 9,
         0,
-        0,
-        Math.PI * 2,
+        size / 2,
+        size - 9,
+        28 * glowScale
       );
+      glowGrad.addColorStop(0, "rgba(251, 191, 36, 0.55)");
+      glowGrad.addColorStop(0.35, "rgba(217, 119, 6, 0.25)");
+      glowGrad.addColorStop(0.7, "rgba(254, 240, 138, 0.08)");
+      glowGrad.addColorStop(1, "rgba(251, 191, 36, 0)");
+      ctx.fillStyle = glowGrad;
+      ctx.beginPath();
+      ctx.ellipse(size / 2, size - 9, 28 * glowScale, 6 * glowScale, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Project & sort 3D faces
+      // 2. 3D projection & sort faces
       const projectedFaces = faces
         .map((tri) => {
           const rot = tri.map((pt) => rotateX(rotateY(pt, angleY), tiltX));
@@ -373,6 +380,7 @@ function BlackDiamond3DCanvas({ isThinking }) {
         .filter(Boolean)
         .sort((a, b) => a.avgZ - b.avgZ);
 
+      // Render 3D facets
       for (const face of projectedFaces) {
         const { pts, intensity } = face;
         ctx.beginPath();
@@ -381,40 +389,58 @@ function BlackDiamond3DCanvas({ isThinking }) {
         ctx.lineTo(pts[2].x, pts[2].y);
         ctx.closePath();
 
-        // Obsidian/Black Diamond color with specular silver chrome highlights
-        const baseColor = Math.round(14 + intensity * 48);
-        const rimColor = Math.round(28 + intensity * 75);
-        const silverGlow = Math.round(180 + intensity * 75);
+        // Obsidian deep black diamond facet with silver metallic gradient
+        const baseVal = Math.round(12 + intensity * 42);
+        const rimVal = Math.round(24 + intensity * 68);
+        const silverTone = Math.round(175 + intensity * 78);
 
-        ctx.fillStyle = `rgba(${baseColor}, ${baseColor}, ${rimColor + 10}, 0.96)`;
+        ctx.fillStyle = `rgba(${baseVal}, ${baseVal}, ${rimVal + 8}, 0.96)`;
         ctx.fill();
 
-        ctx.strokeStyle = `rgba(${silverGlow}, ${silverGlow}, ${silverGlow + 20}, ${0.35 + intensity * 0.6})`;
-        ctx.lineWidth = 1.2;
+        // Platinum/Silver facet edges
+        ctx.strokeStyle = `rgba(${silverTone}, ${silverTone}, ${silverTone + 15}, ${0.36 + intensity * 0.6})`;
+        ctx.lineWidth = 1.25;
         ctx.stroke();
       }
 
-      // Sparkles at edges
-      if (Math.sin(t * 4) > 0.6) {
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(size / 2 + Math.cos(t * 2) * 22, size / 2 - 12 + bounceY, 1.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      // 3. Neon pulse / Light running across edges (ছোটাছুটি করা নিওন আলো)
+      ctx.save();
+      const pulseProgress = (t * 1.5) % 1.0;
+      projectedFaces.forEach((face, idx) => {
+        if (idx % 2 === 0) {
+          const { pts } = face;
+          const p1 = pts[0];
+          const p2 = pts[1];
+          // Linear interpolation for traveling neon particle
+          const pulseX = p1.x + (p2.x - p1.x) * pulseProgress;
+          const pulseY = p1.y + (p2.y - p1.y) * pulseProgress;
 
-      // Big round eyes with black pupils and golden glowing iris (blink every ~4.5s)
-      const blinkCycle = t % 4.5;
-      const isBlinking = blinkCycle > 4.25;
-      const eyeY = size / 2 - 3 + bounceY * 0.88;
-      const eyeSpread = 12.8;
-      const eyeRadius = 7.6;
+          const pulseGlow = ctx.createRadialGradient(pulseX, pulseY, 0, pulseX, pulseY, 5);
+          pulseGlow.addColorStop(0, "#ffffff");
+          pulseGlow.addColorStop(0.3, "#fde047");
+          pulseGlow.addColorStop(0.7, "rgba(217, 119, 6, 0.45)");
+          pulseGlow.addColorStop(1, "rgba(245, 158, 11, 0)");
+          ctx.fillStyle = pulseGlow;
+          ctx.beginPath();
+          ctx.arc(pulseX, pulseY, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.restore();
+
+      // 4. Large expressive round eyes
+      const blinkCycle = t % 4.6;
+      const isBlinking = blinkCycle > 4.35;
+      const eyeY = size / 2 - 4 + bounceY * 0.88;
+      const eyeSpread = 13.2;
+      const eyeRadius = 7.8;
 
       const drawEye = (cx) => {
         ctx.save();
         ctx.translate(cx, eyeY);
         if (isBlinking) {
           ctx.strokeStyle = "#fef08a";
-          ctx.lineWidth = 2.4;
+          ctx.lineWidth = 2.5;
           ctx.lineCap = "round";
           ctx.beginPath();
           ctx.moveTo(-eyeRadius, 0);
@@ -424,29 +450,33 @@ function BlackDiamond3DCanvas({ isThinking }) {
           return;
         }
 
-        // Golden glowing outer rim
-        ctx.fillStyle = "rgba(245, 158, 11, 0.4)";
+        // Luminous golden ring
+        const eyeGlow = ctx.createRadialGradient(0, 0, eyeRadius - 1.5, 0, 0, eyeRadius + 2);
+        eyeGlow.addColorStop(0, "#fde047");
+        eyeGlow.addColorStop(0.6, "#f59e0b");
+        eyeGlow.addColorStop(1, "rgba(217, 119, 6, 0.2)");
+        ctx.fillStyle = eyeGlow;
         ctx.beginPath();
-        ctx.arc(0, 0, eyeRadius + 2.2, 0, Math.PI * 2);
+        ctx.arc(0, 0, eyeRadius + 2, 0, Math.PI * 2);
         ctx.fill();
 
-        // Warm luminous iris
-        ctx.fillStyle = "#fde047";
+        // Big eyeball
+        ctx.fillStyle = "#fffbeb";
         ctx.beginPath();
         ctx.arc(0, 0, eyeRadius, 0, Math.PI * 2);
         ctx.fill();
 
-        // Big black pupil point
-        const pupilOffsetX = Math.sin(angleY) * 1.5;
+        // Pupil looking around
+        const pX = eyeLookX + Math.sin(angleY) * 1.2;
         ctx.fillStyle = "#09090b";
         ctx.beginPath();
-        ctx.arc(pupilOffsetX, 0.5, 3.8, 0, Math.PI * 2);
+        ctx.arc(pX, 0.4, 4.0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Specular white catchlight
+        // Specular reflection
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
-        ctx.arc(-2.4, -2.5, 1.6, 0, Math.PI * 2);
+        ctx.arc(pX - 1.6, -1.8, 1.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       };
@@ -454,13 +484,13 @@ function BlackDiamond3DCanvas({ isThinking }) {
       drawEye(size / 2 - eyeSpread);
       drawEye(size / 2 + eyeSpread);
 
-      // Subtle golden smile
+      // 5. Smile (মুচকি হাসি)
       ctx.save();
       ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 2.0;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.arc(size / 2, size / 2 + 7 + bounceY * 0.9, 7, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.arc(size / 2, size / 2 + 7 + bounceY * 0.9, 7.5, 0.12 * Math.PI, 0.88 * Math.PI);
       ctx.stroke();
       ctx.restore();
 
@@ -474,9 +504,9 @@ function BlackDiamond3DCanvas({ isThinking }) {
   return (
     <canvas
       ref={canvasRef}
-      width={116}
-      height={116}
-      className="h-[116px] w-[116px] drop-shadow-[0_12px_24px_rgba(0,0,0,0.65)]"
+      width={120}
+      height={120}
+      className="h-[120px] w-[120px]"
     />
   );
 }
@@ -523,8 +553,8 @@ function Draggable3DDiamondBot({
       movedRef.current = true;
     }
 
-    const width = botRef.current?.offsetWidth || 116;
-    const height = botRef.current?.offsetHeight || 116;
+    const width = botRef.current?.offsetWidth || 120;
+    const height = botRef.current?.offsetHeight || 120;
     const maxX = Math.max(12, window.innerWidth - width - 12);
     const maxY = Math.max(12, window.innerHeight - height - 12);
 
@@ -611,7 +641,7 @@ function Draggable3DDiamondBot({
 
       {(showBubble || isThinking) && (
         <div
-          className={`pointer-events-none absolute -top-8 left-1/2 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-400/70 bg-[#0B0B10]/95 px-3 py-1 text-[10.5px] font-black tracking-wider text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.38)] ${
+          className={`pointer-events-none absolute -top-8 left-1/2 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-300/75 bg-[#0B0B10]/95 px-3 py-1 text-[10.5px] font-black tracking-wider text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.38)] ${
             isThinking ? "opacity-100 -translate-x-1/2" : "bd-bubble"
           }`}
         >
@@ -620,7 +650,7 @@ function Draggable3DDiamondBot({
         </div>
       )}
 
-      <BlackDiamond3DCanvas isThinking={isThinking} />
+      <Authentic3DBlackDiamond isThinking={isThinking} />
     </div>
   );
 }
@@ -759,12 +789,12 @@ export default function AIChatWidget() {
     const panelH = Math.min(580, window.innerHeight * 0.68);
     const left = Math.min(
       Math.max(12, window.innerWidth - panelW - 16),
-      Math.max(12, botPos.x + 116 - panelW),
+      Math.max(12, botPos.x + 120 - panelW),
     );
     const preferAbove = botPos.y - panelH - 14 >= 12;
     const top = preferAbove
       ? botPos.y - panelH - 14
-      : Math.min(window.innerHeight - panelH - 12, botPos.y + 128);
+      : Math.min(window.innerHeight - panelH - 12, botPos.y + 132);
     return { left: `${left}px`, top: `${top}px`, right: "auto", bottom: "auto" };
   }, [botPos]);
 
