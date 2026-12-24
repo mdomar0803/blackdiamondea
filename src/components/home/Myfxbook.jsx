@@ -27,7 +27,7 @@ const PORTFOLIOS = [
   {
     key: "01",
     tabLabel: "Live Gold",
-    buttonLabel: "Myfxbook - Verify Live Gold",
+    buttonLabel: "Myfxbook | Verify Live Gold",
     badgeText: "Live Audited Account",
     titlePrefix: "Black Diamond Ea V9.5 |",
     highlightText: "Gold",
@@ -45,7 +45,7 @@ const PORTFOLIOS = [
   {
     key: "02",
     tabLabel: "Low Risk",
-    buttonLabel: "Myfxbook - Verify Low Risk",
+    buttonLabel: "Myfxbook | Verify Low Risk",
     badgeText: "Live Audited Account",
     titlePrefix: "BlackDiamond EaV9.5 |",
     highlightText: "Low Risk Unlimited Gold",
@@ -63,7 +63,7 @@ const PORTFOLIOS = [
   {
     key: "03",
     tabLabel: "Multipair",
-    buttonLabel: "Myfxbook - MultiPlayer",
+    buttonLabel: "Myfxbook | Verify MultiPlayer",
     badgeText: "Live Audited Account",
     titlePrefix: "BlackDiamond Ea |",
     highlightText: "Multipair Trade Unlimited",
