@@ -26,8 +26,8 @@ import TradingRiskCalculator from "@/components/TradingRiskCalculator";
 const PORTFOLIOS = [
   {
     key: "01",
-    tabLabel: "Portfolio #01",
-    badgeText: "Live Audited Account #01",
+    tabLabel: "Live Gold",
+    badgeText: "Live Audited Account",
     titlePrefix: "Black Diamond Ea V9.5 |",
     highlightText: "Gold",
     myfxbookUrl:
@@ -37,14 +37,14 @@ const PORTFOLIOS = [
       return {
         id: `p1-${i + 1}`,
         item: `/assets/home/myfxbook-01/BlackDiamond-EaV8-00-Pro-Myfxbook-${num}.webp`,
-        alt: `Black Diamond Ea V9.5 Gold Verified Portfolio 01 - ${num}`,
+        alt: `Black Diamond Ea V9.5 Gold Verified Portfolio - ${num}`,
       };
     }),
   },
   {
     key: "02",
-    tabLabel: "Portfolio #02",
-    badgeText: "Live Audited Account #02",
+    tabLabel: "Low Risk",
+    badgeText: "Live Audited Account",
     titlePrefix: "BlackDiamond EaV9.5 |",
     highlightText: "Low Risk Unlimited Gold",
     myfxbookUrl:
@@ -54,14 +54,14 @@ const PORTFOLIOS = [
       return {
         id: `p2-${i + 1}`,
         item: `/assets/home/myfxbook-02/Black-Diamond-Special-Ea-${num}.webp`,
-        alt: `BlackDiamond EaV9.5 Low Risk Unlimited Gold Verified Portfolio 02 - ${num}`,
+        alt: `BlackDiamond EaV9.5 Low Risk Unlimited Gold Verified Portfolio - ${num}`,
       };
     }),
   },
   {
     key: "03",
-    tabLabel: "Portfolio #03",
-    badgeText: "Live Audited Account #03",
+    tabLabel: "Multipair",
+    badgeText: "Live Audited Account",
     titlePrefix: "BlackDiamond Ea |",
     highlightText: "Multipair Trade Unlimited",
     myfxbookUrl:
@@ -71,7 +71,7 @@ const PORTFOLIOS = [
       return {
         id: `p3-${i + 1}`,
         item: `/assets/home/myfxbook-03/Black-Diamond-Special-Ea-${num}.webp`,
-        alt: `BlackDiamond Ea Multipair Trade Unlimited Verified Portfolio 03 - ${num}`,
+        alt: `BlackDiamond Ea Multipair Trade Unlimited Verified Portfolio - ${num}`,
       };
     }),
   },
@@ -201,7 +201,7 @@ function GorgeousPortfolioHub() {
   return (
     <div className="w-full max-w-6xl mx-auto rounded-3xl p-[1.5px] bg-gradient-to-r from-amber-500/55 via-amber-300/80 to-amber-500/55 dark:from-amber-400/55 dark:via-amber-300/75 dark:to-amber-500/55 shadow-[0_14px_45px_rgba(245,158,11,0.14)] dark:shadow-[0_16px_50px_rgba(245,158,11,0.18)]">
       <div className="rounded-[23px] bg-white/95 dark:bg-[#0B0B10]/95 backdrop-blur-xl p-5 sm:p-7 space-y-6">
-        {/* Top Bar: Gorgeous Title + Portfolio Switcher Tabs */}
+        {/* Top Bar: Title + Live Account Switcher Tabs */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-amber-500/20 pb-5">
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-100/90 dark:bg-emerald-950/75 border border-emerald-500/40 shadow-[0_0_15px_rgba(16,185,129,0.15)]">
@@ -225,7 +225,7 @@ function GorgeousPortfolioHub() {
                 key={portfolio.key}
                 type="button"
                 onClick={() => handleTabChange(portfolio.key)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                   activeKey === portfolio.key
                     ? "bg-gradient-to-r from-amber-400 to-yellow-500 text-black shadow-[0_0_18px_rgba(245,158,11,0.35)]"
                     : "text-slate-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
@@ -307,28 +307,48 @@ function GorgeousPortfolioHub() {
           </Carousel>
         </div>
 
-        {/* Bottom Corner Verified Myfxbook Link Footer */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-amber-500/20">
-          <div className="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-zinc-400">
+        {/* Bottom Footer: All 3 Verified Myfxbook Links Side-by-Side */}
+        <div className="pt-5 border-t border-amber-500/20 space-y-3">
+          <div className="flex items-center justify-center sm:justify-start gap-2 text-xs text-slate-600 dark:text-zinc-400">
             <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
             <span>
-              Third-party audited live results on{" "}
+              Click below to verify any live audited account directly on{" "}
               <strong className="text-zinc-900 dark:text-white">
                 Myfxbook
               </strong>
             </span>
           </div>
 
-          <a
-            href={activePortfolio.myfxbookUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black text-xs font-black shadow-[0_0_20px_rgba(245,158,11,0.3)] hover:shadow-[0_0_28px_rgba(245,158,11,0.45)] transition-all cursor-pointer"
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span>Verify on Myfxbook</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {PORTFOLIOS.map((portfolio) => {
+              const isActive = activeKey === portfolio.key;
+              return (
+                <a
+                  key={portfolio.key}
+                  href={portfolio.myfxbookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`group inline-flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-xs font-extrabold transition-all cursor-pointer border ${
+                    isActive
+                      ? "bg-gradient-to-r from-amber-400 to-yellow-500 text-black border-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.3)] hover:brightness-105"
+                      : "bg-slate-100/90 dark:bg-[#14120B] text-zinc-800 dark:text-amber-200 border-amber-500/30 hover:border-amber-400 hover:bg-amber-500/15"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2 truncate">
+                    <ShieldCheck
+                      className={`w-4 h-4 shrink-0 ${
+                        isActive ? "text-black" : "text-emerald-500"
+                      }`}
+                    />
+                    <span className="truncate">
+                      Verify {portfolio.tabLabel}
+                    </span>
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                </a>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>
