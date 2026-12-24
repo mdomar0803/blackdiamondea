@@ -235,7 +235,7 @@ function FormattedMessage({ text }) {
 
 // শুরুতে বট টেলিগ্রাম বাটনের ঠিক উপরে; নিচ থেকে কত px উপরে
 // (টেলিগ্রাম বাটনের সাথে লেগে গেলে সংখ্যা বাড়ান, বেশি ফাঁকা থাকলে কমান)
-const BOT_BOTTOM = { mobile: 73, desktop: 76 };
+const BOT_BOTTOM = { mobile: 76, desktop: 76 };
 
 // বট যেখানে আছে সেখানেই থাকবে; চ্যাট বক্স তার পাশে (জায়গা না থাকলে উপরে/নিচে) বসবে
 function getChatLayout(botPos, view) {
@@ -247,7 +247,7 @@ function getChatLayout(botPos, view) {
 
   const x = botPos
     ? clamp(botPos.x, edge, vw - size - edge)
-    : vw - size - (vw >= 640 ? 14 : 20);
+    : vw - size - (vw >= 640 ? 10 : 16);
   const startBottom = vw >= 640 ? BOT_BOTTOM.desktop : BOT_BOTTOM.mobile;
   let y = clamp(botPos ? botPos.y - offset : vh - size - startBottom, edge, vh - size - edge);
   let moved = Boolean(botPos) && (x !== botPos.x || y !== botPos.y - offset);
@@ -886,7 +886,7 @@ function Draggable3DDiamondBot({
           onToggleOpen();
         }
       }}
-      className={`fixed z-[9999] select-none touch-none right-5 sm:right-3.5 ${
+      className={`fixed z-[9999] select-none touch-none right-4 sm:right-2.5 ${
         isDragging ? "cursor-grabbing scale-105" : "cursor-grab"
       } transition-transform duration-150`}
     >
