@@ -235,7 +235,7 @@ function FormattedMessage({ text }) {
 
 // শুরুতে বট টেলিগ্রাম বাটনের ঠিক উপরে; নিচ থেকে কত px উপরে
 // (টেলিগ্রাম বাটনের সাথে লেগে গেলে সংখ্যা বাড়ান, বেশি ফাঁকা থাকলে কমান)
-const BOT_BOTTOM = { mobile: 77, desktop: 80 };
+const BOT_BOTTOM = { mobile: 73, desktop: 76 };
 
 // বট যেখানে আছে সেখানেই থাকবে; চ্যাট বক্স তার পাশে (জায়গা না থাকলে উপরে/নিচে) বসবে
 function getChatLayout(botPos, view) {
