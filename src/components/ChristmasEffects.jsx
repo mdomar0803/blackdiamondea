@@ -42,9 +42,6 @@ export default function ChristmasEffects() {
             left: rect.left + 4,
             right: rect.right - 4,
             top: rect.top,
-            stuckCount: 0,
-            maxStuck: 20 + Math.floor(Math.random() * 22), // ২০–৪২টি তুষার জমলে ঝরা শুরু হবে
-            releasing: false,
           };
         })
         .filter(Boolean);
@@ -54,68 +51,76 @@ export default function ChristmasEffects() {
     window.addEventListener("scroll", updateLedges, { passive: true });
     const ledgeTimer = window.setInterval(updateLedges, 2200);
 
-    // ৮০টি তুষারকণা তৈরি
-    const flakeCount = 80;
-    const createFlake = (randomY = false) => ({
-      x: Math.random() * width,
-      y: randomY ? Math.random() * height : -10 - Math.random() * 40,
-      r: 2 + Math.random() * 3.8,
-      vx: (Math.random() - 0.5) * 0.7,
-      vy: 0.9 + Math.random() * 1.4,
-      opacity: 0.45 + Math.random() * 0.55,
-      stuck: false,
-      ledgeId: null,
-      wobble: Math.random() * Math.PI * 2,
-    });
+    // ৯৫টি ছোট ও সূক্ষ্ম তুষারকণা
+    const flakeCount = 95;
+    const createFlake = (randomY = false) => {
+      const r = 1.2 + Math.random() * 1.9; // আরও ছোট সাইজ
+      return {
+        x: Math.random() * width,
+        y: randomY ? Math.random() * height : -10 - Math.random() * 40,
+        r,
+        baseR: r,
+        vx: (Math.random() - 0.5) * 0.65,
+        vy: 0.8 + Math.random() * 1.25,
+        opacity: 0.4 + Math.random() * 0.55,
+        baseOpacity: 0.4 + Math.random() * 0.55,
+        stuck: false,
+        stuckAt: 0,
+        melting: false,
+        ledgeId: null,
+        wobble: Math.random() * Math.PI * 2,
+      };
+    };
 
     const flakes = Array.from({ length: flakeCount }, () => createFlake(true));
 
     let rafId = 0;
-    const render = () => {
+    const render = (now) => {
       ctx.clearRect(0, 0, width, height);
 
       for (const f of flakes) {
         if (!f.stuck) {
           f.wobble += 0.03;
-          f.x += f.vx + Math.sin(f.wobble) * 0.45;
+          f.x += f.vx + Math.sin(f.wobble) * 0.4;
           f.y += f.vy;
 
           // কোনো লেখার বা বাটনের ওপর পড়ে আটকে যাওয়ার চেক
           for (const ledge of ledges) {
             if (
-              !ledge.releasing &&
               f.x >= ledge.left &&
               f.x <= ledge.right &&
               f.y >= ledge.top - f.r &&
-              f.y <= ledge.top + 6
+              f.y <= ledge.top + 5
             ) {
               f.stuck = true;
-              f.y = ledge.top - f.r + 1.5;
+              f.stuckAt = now;
+              f.melting = false;
+              f.y = ledge.top - f.r + 1;
               f.ledgeId = ledge.id;
-              ledge.stuckCount += 1;
-
-              // ২০–৪২টি জমে গেলে রিলিজ মোড চালু হবে
-              if (ledge.stuckCount >= ledge.maxStuck) {
-                ledge.releasing = true;
-              }
               break;
             }
           }
         } else {
-          // জমে থাকা লেখার তুষার ২০–৪২টি হলে একটি একটি করে গড়িয়ে পড়বে
           const ledge = ledges.find((l) => l.id === f.ledgeId);
           if (!ledge) {
             f.stuck = false;
             f.ledgeId = null;
           } else {
-            f.y = ledge.top - f.r + 1.5;
-            if (ledge.releasing && Math.random() < 0.035) {
-              f.stuck = false;
-              f.ledgeId = null;
-              f.vy = 1.4 + Math.random() * 1.2;
-              ledge.stuckCount = Math.max(0, ledge.stuckCount - 1);
-              if (ledge.stuckCount <= 0) {
-                ledge.releasing = false;
+            f.y = ledge.top - f.r + 1;
+            const stuckDuration = now - f.stuckAt;
+
+            // ১০ সেকেন্ড (10000ms) পর আস্তে আস্তে গলতে শুরু করবে
+            if (stuckDuration >= 10000) {
+              f.melting = true;
+            }
+
+            if (f.melting) {
+              f.opacity -= 0.008;
+              f.r = Math.max(0.2, f.r - 0.012);
+              // পুরো গলে গেলে নতুন করে ওপর থেকে পড়বে
+              if (f.opacity <= 0.02) {
+                Object.assign(f, createFlake(false));
+                continue;
               }
             }
           }
@@ -127,10 +132,10 @@ export default function ChristmasEffects() {
         }
 
         ctx.save();
-        ctx.globalAlpha = f.opacity;
+        ctx.globalAlpha = Math.max(0, f.opacity);
         ctx.fillStyle = "#ffffff";
-        ctx.shadowColor = "rgba(186, 230, 253, 0.9)";
-        ctx.shadowBlur = 6;
+        ctx.shadowColor = "rgba(186, 230, 253, 0.85)";
+        ctx.shadowBlur = 4;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         ctx.fill();
@@ -191,7 +196,7 @@ export default function ChristmasEffects() {
         }
       `}</style>
 
-      {/* তুষারপাত ও লেখার ওপর জমে ঝরে পড়ার Canvas */}
+      {/* তুষারপাত ও ১০ সেকেন্ড পর গলে যাওয়ার Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
@@ -205,14 +210,14 @@ export default function ChristmasEffects() {
         }}
       />
 
-      {/* Christmas scene: স্ক্রিনের অর্ধেক উচ্চতার গাছ, ৬টি গিফট বক্স ও ঘাস */}
+      {/* Christmas scene: একদম বাম সাইডে গাছ (১/৩ বাইরে, ২/৩ ভেতরে), ৬টি গিফট বক্স ও ঘাস */}
       <div
         title="Merry Christmas & Happy New Year!"
         aria-label="Merry Christmas decoration"
         style={{
           position: "fixed",
           bottom: "8px",
-          left: "10px",
+          left: "0px",
           zIndex: 99991,
           display: "flex",
           alignItems: "flex-end",
@@ -220,11 +225,11 @@ export default function ChristmasEffects() {
           pointerEvents: "none",
           userSelect: "none",
           isolation: "isolate",
-          padding: "12px 12px 0 4px",
+          padding: "12px 12px 0 0",
           filter: "drop-shadow(0 7px 14px rgba(0,0,0,.28))",
         }}
       >
-        {/* ক্রিসমাস ট্রি (স্ক্রিনের প্রায় অর্ধেক উচ্চতা) */}
+        {/* ক্রিসমাস ট্রি (এক-তৃতীয়াংশ স্ক্রিনের বাইরে, দুই-তৃতীয়াংশ ভেতরে) */}
         <div
           className="bd-tree-wrap"
           style={{
@@ -232,6 +237,7 @@ export default function ChristmasEffects() {
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
+            marginLeft: "-11.5vh", // গাছের প্রায় ১/৩ অংশ স্ক্রিনের বাম পাশে মিশে থাকবে
             marginRight: "-18px",
             zIndex: 2,
           }}
