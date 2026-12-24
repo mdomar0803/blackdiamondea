@@ -12,13 +12,13 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className="bg-[#050507] text-white antialiased">
-        {/* পুরো ওয়েবসাইটে হালকা তুষারপাত ও নিচে বাম কর্নারে গিফট বক্স */}
+        {/* पूरी वेबसाइट पर हल्की बर्फबारी और नीचे बाएँ कोने में गिफ्ट बॉक्स */}
         <ChristmasEffects />
 
-        {/* ওয়েবসাইটের মূল পেজগুলোর কনটেন্ট */}
+        {/* वेबसाइट के मुख्य पेज का कंटेंट */}
         {children}
 
-        {/* 3D ব্ল্যাক ডায়মন্ড চ্যাটবট */}
+        {/* 3D ब्लैक डायमंड चैटबॉट */}
         <AIChatWidget />
       </body>
     </html>
