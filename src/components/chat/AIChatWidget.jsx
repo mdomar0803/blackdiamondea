@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   Loader2,
@@ -336,14 +336,14 @@ const GEM_LIGHTS = [
 
 // চোখ কোন দিকে তাকাবে: [ডানে-বামে, উপরে-নিচে]
 const LOOKS = [[0, 0], [-0.24, 0], [0, 0], [0.24, 0], [0.17, -0.15], [-0.17, -0.12]];
+const THINK_LOOKS = [[-0.2, -0.17], [0.2, -0.17], [-0.24, 0], [0, -0.2], [0.24, 0]];
 const BLINK_TIME = 0.26;
 
-function Authentic3DBlackDiamond({ isThinking, isAwake }) {
+// mode: 0 = সাধারণ, 1 = হোভার, 2 = চ্যাট খোলা, 3 = উত্তর তৈরি হচ্ছে
+function Authentic3DBlackDiamond({ mode }) {
   const canvasRef = useRef(null);
-  const thinkingRef = useRef(isThinking);
-  thinkingRef.current = isThinking;
-  const awakeRef = useRef(isAwake);
-  awakeRef.current = isAwake;
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -364,7 +364,7 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
     eyes.src = EYES_IMAGE;
 
     // রেখার ভেতরে ছুটে বেড়ানো আলো; path[0] থেকে path[1] এর দিকে যাচ্ছে
-    const runners = Array.from({ length: 16 }, (_, i) => {
+    const runners = Array.from({ length: 30 }, (_, i) => {
       const start = i % GEM_WIRES.points.length;
       const end = nextCorner(start, -1);
       return {
@@ -374,9 +374,9 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
       };
     });
     let angle = 0;
-    let energy = 0; // ০ = ঝিমানো, ১ = প্রাণবন্ত
     let flow = 0;
     let lookStep = 0;
+    let lastLevel = 0;
     let lookX = 0;
     let lookY = 0;
     let nextLook = 1;
@@ -389,12 +389,11 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
       const dt = Math.min(now - last, 50) / 1000;
       last = now;
       const t = (now - start) / 1000;
-      const thinking = thinkingRef.current;
-      energy += ((awakeRef.current || thinking ? 1 : 0) - energy) * (1 - Math.exp(-dt * 5));
-      angle += dt * (thinking ? 0.45 : 0.09 + 0.13 * energy);
-      flow += dt * (1.1 + energy * 1.6); // ওঠানামার ছন্দ
+      const level = modeRef.current;
+      angle += dt * [0.18, 0.24, 0.3, 0.45][level];
+      flow += dt * 2.4; // ওঠানামার ছন্দ
 
-      const bob = Math.sin(flow) * (1 + 1.6 * energy);
+      const bob = Math.sin(flow) * 2.4;
       const cx = SIZE / 2;
       const cy = 41 + bob;
       const ca = Math.cos(angle);
@@ -422,12 +421,8 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
       // বাইরের সীমারেখা: কালো ব্যাকগ্রাউন্ডেও হীরা যেন স্পষ্ট বোঝা যায়
       const outline = hull(GEM_WIRES.points.map((pt) => project(rotate(pt))));
       path(outline);
-      ctx.save();
-      ctx.shadowColor = `rgba(170,200,255,${0.35 + 0.35 * energy})`;
-      ctx.shadowBlur = (4 + 3 * energy) * dpr;
       ctx.fillStyle = "#0d1120";
       ctx.fill();
-      ctx.restore();
 
       // সামনের দিকের facet গুলো
       const visible = new Set(); // সামনে দেখা যাচ্ছে এমন রেখা
@@ -502,8 +497,8 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
       ctx.globalCompositeOperation = "lighter";
       const breathe = 0.5 + 0.5 * Math.sin(t * 1.7);
       const core = ctx.createRadialGradient(cx, cy + 8, 0, cx, cy + 8, R * 0.95);
-      core.addColorStop(0, `rgba(255,200,105,${(0.16 + 0.1 * breathe) * (0.6 + 0.4 * energy)})`);
-      core.addColorStop(0.55, `rgba(95,135,225,${0.08 + 0.07 * energy})`);
+      core.addColorStop(0, `rgba(255,200,105,${0.18 + 0.1 * breathe})`);
+      core.addColorStop(0.55, `rgba(95,135,225,${0.1})`);
       core.addColorStop(1, "rgba(95,135,225,0)");
       ctx.fillStyle = core;
       ctx.fillRect(0, 0, SIZE, SIZE);
@@ -520,17 +515,24 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
       ctx.fill();
 
       path(outline);
-      ctx.strokeStyle = "#dbe4f5";
-      ctx.lineWidth = 1.4;
+      const bevel = ctx.createLinearGradient(cx - R, cy - R * 0.5, cx + R, cy + R);
+      bevel.addColorStop(0, "#f4f6fb");
+      bevel.addColorStop(0.35, "#7d8496");
+      bevel.addColorStop(0.65, "#e3c98f");
+      bevel.addColorStop(1, "#8b93a7");
+      ctx.strokeStyle = bevel;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
 
       // প্রতিটা রেখার ভেতরে আলো এদিক-সেদিক ছুটছে, কোথাও থামে না
       const screen = GEM_WIRES.points.map((pt) => project(rotate(pt)));
-      const hurry = thinking ? 1.8 : 0.4 + 0.95 * energy;
+      // হোভার করার সাথে সাথেই আলোর গতি বেড়ে যায়
+      const hurry = [0.9, 2.4, 2.7, 3.6][level];
       // [রং][লেজের অংশ]
       const streaks = [];
 
-      runners.forEach((r) => {
+      // চ্যাট খোলা থাকলে রেখায় আলো বেশি চলে
+      runners.slice(0, level >= 2 ? 30 : 18).forEach((r) => {
         r.done += r.speed * hurry * dt;
         let n = r.path.length;
         while (r.done >= edgeLength(r.path[n - 2], r.path[n - 1])) {
@@ -568,9 +570,11 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
       });
 
       ctx.save();
+      path(outline);
+      ctx.clip(); // আলো হীরার ভেতরেই থাকে, বাইরে ছড়ায় না
       ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round";
-      const bright = 0.55 + 0.45 * energy;
+      const bright = 1;
       streaks.forEach((line) => {
         const [hx, hy] = line[0];
         const [tx, ty] = line[line.length - 1];
@@ -592,13 +596,16 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
       ctx.restore();
 
       // চোখ: এক জায়গায় থাকে, পিটপিট করে ও এদিক-ওদিক তাকায়
-      if (t > nextLook) {
-        lookStep = (lookStep + 1) % LOOKS.length;
-        nextLook = t + (energy > 0.5 ? 0.8 : 2.2) + Math.random() * 0.8;
+      // চ্যাট খোলা থাকলে চোখ দ্রুত নড়ে, যেন ভাবছে
+      const looks = level >= 2 ? THINK_LOOKS : LOOKS;
+      if (t > nextLook || level !== lastLevel) {
+        lastLevel = level;
+        lookStep = (lookStep + 1) % looks.length;
+        nextLook = t + (level >= 2 ? 0.45 : 0.8) + Math.random() * (level >= 2 ? 0.3 : 0.8);
       }
       const ease = 1 - Math.exp(-dt * 12);
-      lookX += (LOOKS[lookStep][0] - lookX) * ease;
-      lookY += (LOOKS[lookStep][1] - lookY) * ease;
+      lookX += (looks[lookStep % looks.length][0] - lookX) * ease;
+      lookY += (looks[lookStep % looks.length][1] - lookY) * ease;
 
       if (t > nextBlink + BLINK_TIME) {
         // মাঝে মাঝে পরপর দুইবার পলক
@@ -606,13 +613,12 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
       }
       const blinkAt = (t - nextBlink) / BLINK_TIME;
       const blink = blinkAt > 0 && blinkAt < 1 ? Math.abs(1 - 2 * blinkAt) : 1;
-      // ঝিমানো অবস্থায় চোখ আধখোলা
-      const open = blink * (0.58 + 0.42 * energy);
+      const open = blink;
 
       // প্রতি ৫ সেকেন্ডে একবার মুচকি হাসি
       const cycle = (t + 3.2) % 5;
       const smile = cycle < 1.8 ? Math.sin((cycle / 1.8) * Math.PI) ** 0.6 : 0;
-      const grin = Math.max(smile * (0.35 + 0.65 * energy), 0.55 * energy);
+      const grin = Math.max(smile, 0.3);
 
       const eyeR = 0.19 * R;
       const eyeY = cy + 0.18 * R;
@@ -635,7 +641,7 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
         }
         ctx.scale(1, open);
         ctx.shadowColor = "rgba(251,191,36,0.9)";
-        ctx.shadowBlur = 3 + 7 * energy;
+        ctx.shadowBlur = 8;
         ctx.fillStyle = "#c98a2b";
         ctx.beginPath();
         ctx.arc(0, 0, eyeR, 0, Math.PI * 2);
@@ -699,8 +705,8 @@ function Authentic3DBlackDiamond({ isThinking, isAwake }) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={`pointer-events-none block h-[64px] w-[64px] transition-transform duration-300 sm:h-[80px] sm:w-[80px] ${
-        isAwake ? "scale-110" : "scale-100"
+      className={`pointer-events-none block h-[64px] w-[64px] transition-all duration-300 sm:h-[80px] sm:w-[80px] ${
+        mode > 0 ? "scale-110 opacity-100" : "scale-100 opacity-80"
       }`}
     />
   );
@@ -712,19 +718,22 @@ function Draggable3DDiamondBot({
   bubbleText,
   showBubble,
   pos,
+  side,
   onPositionChange,
   onToggleOpen,
 }) {
   const [isDragging, setIsDragging] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  // বট স্ক্রিনের বাম পাশে থাকলে লেখা ডানদিকে খুলবে, যাতে বাইরে না যায়
-  const bubbleSide = pos && pos.x < 100 ? "left-0" : "right-0";
+  // লেখা সবসময় বটের পাশে, স্ক্রিনের ভেতরের দিকে খোলে
+  const isLeft = side === "left";
   const dragRef = useRef(null);
   const movedRef = useRef(false);
   const botRef = useRef(null);
 
   const handlePointerDown = (event) => {
     if (event.button !== undefined && event.button !== 0) return;
+    movedRef.current = false;
+    if (isOpen) return; // চ্যাট খোলা থাকলে বট কোণায় স্থির থাকে
     const rect = botRef.current?.getBoundingClientRect();
     if (!rect) return;
 
@@ -818,7 +827,9 @@ function Draggable3DDiamondBot({
           onToggleOpen();
         }
       }}
-      className={`fixed bottom-5 right-4 z-[9999] select-none touch-none sm:right-6 ${
+      className={`fixed bottom-5 z-[9999] select-none touch-none ${
+        isLeft ? "left-4 sm:left-6" : "right-4 sm:right-6"
+      } ${
         isDragging ? "cursor-grabbing scale-105" : "cursor-grab"
       } transition-transform duration-150`}
     >
@@ -826,16 +837,16 @@ function Draggable3DDiamondBot({
         @keyframes bdBubbleReveal {
           0% {
             opacity: 0;
-            transform: translateY(6px) scale(0.94);
+            transform: translateX(var(--bd-from)) scale(0.92);
           }
           8%,
           90% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translateX(0) scale(1);
           }
           100% {
             opacity: 0;
-            transform: translateY(-4px) scale(0.95);
+            transform: translateX(var(--bd-from)) scale(0.95);
           }
         }
         .bd-bubble {
@@ -845,18 +856,24 @@ function Draggable3DDiamondBot({
 
       {(showBubble || isThinking) && (
         <div
-          key={isThinking ? "thinking" : bubbleText}
-          className={`pointer-events-none absolute -top-7 ${bubbleSide} flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-300/75 bg-[#0B0B10]/95 px-3 py-1 text-[10.5px] font-black tracking-wider text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.38)] ${
-            isThinking ? "opacity-100" : "bd-bubble"
+          style={{ "--bd-from": isLeft ? "-6px" : "6px" }}
+          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 ${
+            isLeft ? "left-full ml-1.5" : "right-full mr-1.5"
           }`}
         >
-          <span>{isThinking ? "Thinking..." : bubbleText}</span>
+          <div
+            key={isThinking ? "thinking" : bubbleText}
+            className={`whitespace-nowrap rounded-xl border border-amber-300/50 bg-[#0B0B10]/95 px-2.5 py-1 text-[9.5px] font-bold tracking-wide text-amber-300 shadow-md ${
+              isLeft ? "rounded-bl-sm" : "rounded-br-sm"
+            } ${isThinking ? "opacity-100" : "bd-bubble"}`}
+          >
+            {isThinking ? "Thinking..." : bubbleText}
+          </div>
         </div>
       )}
 
       <Authentic3DBlackDiamond
-        isThinking={isThinking}
-        isAwake={isHovered || isDragging || isOpen}
+        mode={isThinking ? 3 : isOpen ? 2 : isHovered || isDragging ? 1 : 0}
       />
     </div>
   );
@@ -990,20 +1007,11 @@ export default function AIChatWidget() {
     el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
   }, [input, isOpen, session]);
 
-  const panelStyle = useMemo(() => {
-    if (!botPos || typeof window === "undefined") return undefined;
-    const panelW = Math.min(400, window.innerWidth - 24);
-    const panelH = Math.min(580, window.innerHeight * 0.68);
-    const left = Math.min(
-      Math.max(12, window.innerWidth - panelW - 16),
-      Math.max(12, botPos.x + (window.innerWidth < 640 ? 64 : 80) - panelW),
-    );
-    const preferAbove = botPos.y - panelH - 14 >= 12;
-    const top = preferAbove
-      ? botPos.y - panelH - 14
-      : Math.min(window.innerHeight - panelH - 12, botPos.y + 92);
-    return { left: `${left}px`, top: `${top}px`, right: "auto", bottom: "auto" };
-  }, [botPos]);
+  // বট স্ক্রিনের যে অর্ধেকে রাখা হয়েছে, চ্যাট ও লেখা সেই পাশেই থাকবে
+  const botSide =
+    botPos && typeof window !== "undefined" && botPos.x + 40 < window.innerWidth / 2
+      ? "left"
+      : "right";
 
   const handleLeadChange = (field) => (event) => {
     const value = event.target.value;
@@ -1262,7 +1270,9 @@ export default function AIChatWidget() {
         isThinking={isLoading || isStarting}
         bubbleText={ASK_ME_LABELS[bubbleIndex]}
         showBubble={showBubble}
-        pos={botPos}
+        // চ্যাট খুললে বট নিচের কোণায় বসে, তাই প্যানেলের নিচে ঢাকা পড়ে না
+        pos={isOpen ? null : botPos}
+        side={botSide}
         onPositionChange={setBotPos}
         onToggleOpen={() => setIsOpen((prev) => !prev)}
       />
@@ -1271,8 +1281,9 @@ export default function AIChatWidget() {
         <section
           role="dialog"
           aria-label="BlackDiamond support chat"
-          style={panelStyle}
-          className="bd-chat-panel fixed bottom-[7.25rem] sm:bottom-32 right-3 z-[9999] flex h-[min(68dvh,580px)] max-h-[calc(100dvh-10rem)] w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-[24px] border border-amber-400/35 bg-white/95 shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur-2xl animate-in fade-in slide-in-from-bottom-2 duration-200 dark:bg-[#0B0B10]/95 sm:right-5 sm:w-[400px]"
+          className={`bd-chat-panel fixed bottom-[7.25rem] sm:bottom-32 z-[9999] flex h-[min(68dvh,580px)] max-h-[calc(100dvh-10rem)] w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-[24px] border border-amber-400/35 bg-white/95 shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur-2xl animate-in fade-in slide-in-from-bottom-2 duration-200 dark:bg-[#0B0B10]/95 sm:w-[400px] ${
+            botSide === "left" ? "left-3 sm:left-5" : "right-3 sm:right-5"
+          }`}
         >
           <div className="pointer-events-none absolute inset-x-6 top-0 z-10 h-[1.5px] bg-gradient-to-r from-transparent via-amber-400/90 to-transparent" />
 
