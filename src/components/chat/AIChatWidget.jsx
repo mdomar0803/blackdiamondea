@@ -41,7 +41,7 @@ const QUICK_PROMPTS = [
   },
 ];
 
-const ASK_ME_LABELS = ["Ask me", "Need EA help?", "BlackDiamond AI"];
+const ASK_ME_LABELS = ["", "", ""];
 
 function createMessageId() {
   try {
