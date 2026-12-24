@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Sparkles,
+  ExternalLink,
 } from "lucide-react";
 import {
   Carousel,
@@ -27,14 +28,16 @@ const PORTFOLIOS = [
     key: "01",
     tabLabel: "Portfolio #01",
     badgeText: "Live Audited Account #01",
-    titlePrefix: "Verified Portfolio 01 |",
-    highlightText: "Myfxbook",
+    titlePrefix: "Black Diamond Ea V9.5 |",
+    highlightText: "Gold",
+    myfxbookUrl:
+      "https://www.myfxbook.com/members/kimdorex/black-diamond-ea-v95-/12367460",
     items: Array.from({ length: 4 }, (_, i) => {
       const num = String(i + 1).padStart(2, "0");
       return {
         id: `p1-${i + 1}`,
         item: `/assets/home/myfxbook-01/BlackDiamond-EaV8-00-Pro-Myfxbook-${num}.webp`,
-        alt: `BlackDiamond EA Verified Portfolio 01 - ${num}`,
+        alt: `Black Diamond Ea V9.5 Gold Verified Portfolio 01 - ${num}`,
       };
     }),
   },
@@ -42,14 +45,16 @@ const PORTFOLIOS = [
     key: "02",
     tabLabel: "Portfolio #02",
     badgeText: "Live Audited Account #02",
-    titlePrefix: "Verified Portfolio 02 |",
-    highlightText: "Myfxbook",
+    titlePrefix: "BlackDiamond EaV9.5 |",
+    highlightText: "Low Risk Unlimited Gold",
+    myfxbookUrl:
+      "https://www.myfxbook.com/members/kimdorex/blackdiamond-eav95--low-risk/12353199",
     items: Array.from({ length: 4 }, (_, i) => {
       const num = String(i + 1).padStart(2, "0");
       return {
         id: `p2-${i + 1}`,
         item: `/assets/home/myfxbook-02/Black-Diamond-Special-Ea-${num}.webp`,
-        alt: `BlackDiamond Special EA Verified Portfolio 02 - ${num}`,
+        alt: `BlackDiamond EaV9.5 Low Risk Unlimited Gold Verified Portfolio 02 - ${num}`,
       };
     }),
   },
@@ -57,14 +62,16 @@ const PORTFOLIOS = [
     key: "03",
     tabLabel: "Portfolio #03",
     badgeText: "Live Audited Account #03",
-    titlePrefix: "Verified Portfolio 03 |",
-    highlightText: "Myfxbook",
+    titlePrefix: "BlackDiamond Ea |",
+    highlightText: "Multipair Trade Unlimited",
+    myfxbookUrl:
+      "https://www.myfxbook.com/members/kimdorex/blackdiamond-ea--multipair-trade/12366825",
     items: Array.from({ length: 4 }, (_, i) => {
       const num = String(i + 1).padStart(2, "0");
       return {
         id: `p3-${i + 1}`,
         item: `/assets/home/myfxbook-03/Black-Diamond-Special-Ea-${num}.webp`,
-        alt: `BlackDiamond Special EA Verified Portfolio 03 - ${num}`,
+        alt: `BlackDiamond Ea Multipair Trade Unlimited Verified Portfolio 03 - ${num}`,
       };
     }),
   },
@@ -298,6 +305,30 @@ function GorgeousPortfolioHub() {
             <CarouselPrevious className="-left-8 sm:-left-11 bg-white/95 hover:bg-amber-400 text-zinc-900 hover:text-black dark:bg-[#14120D] dark:hover:bg-amber-400 dark:text-amber-300 dark:hover:text-black border border-amber-500/50 shadow-md cursor-pointer transition-all" />
             <CarouselNext className="-right-8 sm:-right-11 bg-white/95 hover:bg-amber-400 text-zinc-900 hover:text-black dark:bg-[#14120D] dark:hover:bg-amber-400 dark:text-amber-300 dark:hover:text-black border border-amber-500/50 shadow-md cursor-pointer transition-all" />
           </Carousel>
+        </div>
+
+        {/* Bottom Corner Verified Myfxbook Link Footer */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-amber-500/20">
+          <div className="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-zinc-400">
+            <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+            <span>
+              Third-party audited live results on{" "}
+              <strong className="text-zinc-900 dark:text-white">
+                Myfxbook
+              </strong>
+            </span>
+          </div>
+
+          <a
+            href={activePortfolio.myfxbookUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black text-xs font-black shadow-[0_0_20px_rgba(245,158,11,0.3)] hover:shadow-[0_0_28px_rgba(245,158,11,0.45)] transition-all cursor-pointer"
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span>Verify on Myfxbook</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
         </div>
       </div>
     </div>
