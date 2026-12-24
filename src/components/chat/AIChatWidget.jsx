@@ -235,8 +235,9 @@ function FormattedMessage({ text }) {
   );
 }
 
-// শুরুতে বট উপরের ডান কোণায়; উপর থেকে কত px নিচে (মেনু বার ঢাকলে বাড়ান)
-const BOT_TOP = { mobile: 80, desktop: 96 };
+// শুরুতে বট টেলিগ্রাম বাটনের ঠিক উপরে; নিচ থেকে কত px উপরে
+// (টেলিগ্রাম বাটনের সাথে লেগে গেলে সংখ্যা বাড়ান, বেশি ফাঁকা থাকলে কমান)
+const BOT_BOTTOM = { mobile: 88, desktop: 96 };
 
 // বট যেখানে আছে সেখানেই থাকবে; চ্যাট বক্স তার পাশে (জায়গা না থাকলে উপরে/নিচে) বসবে
 function getChatLayout(botPos, view) {
@@ -248,9 +249,9 @@ function getChatLayout(botPos, view) {
 
   const x = botPos
     ? clamp(botPos.x, edge, vw - size - edge)
-    : vw - size - (vw >= 640 ? 24 : 16);
-  const startTop = vw >= 640 ? BOT_TOP.desktop : BOT_TOP.mobile;
-  let y = clamp(botPos ? botPos.y - offset : startTop, edge, vh - size - edge);
+    : vw - size - (vw >= 640 ? 12 : 16);
+  const startBottom = vw >= 640 ? BOT_BOTTOM.desktop : BOT_BOTTOM.mobile;
+  let y = clamp(botPos ? botPos.y - offset : vh - size - startBottom, edge, vh - size - edge);
   let moved = Boolean(botPos) && (x !== botPos.x || y !== botPos.y - offset);
 
   const fullHeight = Math.min(580, vh - edge * 2);
@@ -783,6 +784,14 @@ function Draggable3DDiamondBot({
   const [isHovered, setIsHovered] = useState(false);
   // লেখা সবসময় বটের পাশে, স্ক্রিনের ভেতরের দিকে খোলে
   const isLeft = side === "left";
+  const [isWide, setIsWide] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 640px)");
+    const update = () => setIsWide(query.matches);
+    update();
+    query.addEventListener?.("change", update);
+    return () => query.removeEventListener?.("change", update);
+  }, []);
   const dragRef = useRef(null);
   const movedRef = useRef(false);
   const botRef = useRef(null);
@@ -856,7 +865,7 @@ function Draggable3DDiamondBot({
 
   const style = pos
     ? { left: `${pos.x}px`, top: `${pos.y}px`, right: "auto", bottom: "auto" }
-    : { top: `var(--bd-bot-top)` };
+    : { bottom: `${isWide ? BOT_BOTTOM.desktop : BOT_BOTTOM.mobile}px` };
 
   return (
     <div
@@ -884,8 +893,8 @@ function Draggable3DDiamondBot({
           onToggleOpen();
         }
       }}
-      className={`fixed z-[9999] select-none touch-none [--bd-bot-top:80px] sm:[--bd-bot-top:96px] ${
-        isLeft ? "left-4 sm:left-6" : "right-4 sm:right-6"
+      className={`fixed z-[9999] select-none touch-none ${
+        isLeft ? "left-4 sm:left-3" : "right-4 sm:right-3"
       } ${
         isDragging ? "cursor-grabbing scale-105" : "cursor-grab"
       } transition-transform duration-150`}
