@@ -27,6 +27,7 @@ const PORTFOLIOS = [
   {
     key: "01",
     tabLabel: "Live Gold",
+    buttonLabel: "Myfxbook - Verify Live Gold",
     badgeText: "Live Audited Account",
     titlePrefix: "Black Diamond Ea V9.5 |",
     highlightText: "Gold",
@@ -44,6 +45,7 @@ const PORTFOLIOS = [
   {
     key: "02",
     tabLabel: "Low Risk",
+    buttonLabel: "Myfxbook - Verify Low Risk",
     badgeText: "Live Audited Account",
     titlePrefix: "BlackDiamond EaV9.5 |",
     highlightText: "Low Risk Unlimited Gold",
@@ -61,6 +63,7 @@ const PORTFOLIOS = [
   {
     key: "03",
     tabLabel: "Multipair",
+    buttonLabel: "Myfxbook - MultiPlayer",
     badgeText: "Live Audited Account",
     titlePrefix: "BlackDiamond Ea |",
     highlightText: "Multipair Trade Unlimited",
@@ -340,9 +343,7 @@ function GorgeousPortfolioHub() {
                         isActive ? "text-black" : "text-emerald-500"
                       }`}
                     />
-                    <span className="truncate">
-                      Verify {portfolio.tabLabel}
-                    </span>
+                    <span className="truncate">{portfolio.buttonLabel}</span>
                   </span>
                   <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </a>
