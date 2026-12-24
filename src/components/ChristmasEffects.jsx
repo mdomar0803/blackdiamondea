@@ -6,97 +6,101 @@ export default function ChristmasEffects() {
   const [snowflakes, setSnowflakes] = useState([]);
 
   useEffect(() => {
-    // ২৫-৩৫টি হালকা তুষারকণা র্যান্ডমলি জেনারেট করা হচ্ছে (পারফরম্যান্স ঠিক রেখে)
-    const flakeCount = 30;
+    const flakeCount = 35;
     const flakes = Array.from({ length: flakeCount }).map((_, i) => ({
       id: i,
-      left: Math.random() * 100, // স্ক্রিনের যেকোনো জায়গায়
-      delay: Math.random() * -15, // র্যান্ডম ডিলে
-      duration: 8 + Math.random() * 12, // পড়ার গতি
-      size: 2 + Math.random() * 5, // তুষারের সাইজ
-      opacity: 0.3 + Math.random() * 0.6,
+      left: Math.random() * 100,
+      delay: Math.random() * -12,
+      duration: 7 + Math.random() * 10,
+      size: 3 + Math.random() * 5,
+      opacity: 0.45 + Math.random() * 0.5,
     }));
     setSnowflakes(flakes);
   }, []);
 
   return (
     <>
-      <style jsx global>{`
+      <style>{`
         @keyframes bdSnowfall {
           0% {
-            transform: translateY(-10px) translateX(0px);
+            transform: translateY(-20px) translateX(0px);
           }
           50% {
-            transform: translateY(50vh) translateX(15px);
+            transform: translateY(50vh) translateX(18px);
           }
           100% {
-            transform: translateY(105vh) translateX(-15px);
+            transform: translateY(105vh) translateX(-18px);
           }
-        }
-        .bd-snow-container {
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          pointer-events: none;
-          z-index: 9998; /* চ্যাটবটের সামান্য নিচে, কনটেন্টের ওপরে */
-          overflow: hidden;
-        }
-        .bd-snowflake {
-          position: absolute;
-          top: -10px;
-          background: #ffffff;
-          border-radius: 50%;
-          animation: bdSnowfall linear infinite;
-          filter: blur(0.5px);
         }
       `}</style>
 
-      {/* হালকা তুষারপাত */}
-      <div className="bd-snow-container">
+      {/* পুরো স্ক্রিনে হালকা তুষারপাত */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "fixed",
+          inset: 0,
+          width: "100vw",
+          height: "100vh",
+          pointerEvents: "none",
+          zIndex: 99990,
+          overflow: "hidden",
+        }}
+      >
         {snowflakes.map((flake) => (
           <span
             key={flake.id}
-            className="bd-snowflake"
             style={{
+              position: "absolute",
+              top: "-15px",
               left: `${flake.left}%`,
               width: `${flake.size}px`,
               height: `${flake.size}px`,
+              borderRadius: "50%",
+              backgroundColor: "#ffffff",
               opacity: flake.opacity,
-              animationDuration: `${flake.duration}s`,
-              animationDelay: `${flake.delay}s`,
+              boxShadow: "0 0 6px rgba(255,255,255,0.8)",
+              animation: `bdSnowfall ${flake.duration}s linear ${flake.delay}s infinite`,
             }}
           />
         ))}
       </div>
 
-      {/* ওয়েবসাইটের নিচে বাম কর্নারে গিফট বক্স ও উৎসবের ডেকোরেশন */}
-      <div 
-        className="fixed bottom-4 left-4 z-[9995] flex items-end gap-2 pointer-events-auto select-none transition-all hover:scale-105 duration-300"
+      {/* নিচে বাম কর্নারে গিফট বক্স */}
+      <div
         title="Merry Christmas!"
+        style={{
+          position: "fixed",
+          bottom: "16px",
+          left: "16px",
+          zIndex: 99991,
+          display: "flex",
+          alignItems: "flex-end",
+          gap: "8px",
+          pointerEvents: "auto",
+          userSelect: "none",
+        }}
       >
-        {/* গিফট ১: লাল ও সোনালী ফিতা */}
-        <div className="relative h-12 w-12 rounded-lg bg-rose-600 shadow-lg flex items-center justify-center border border-rose-500">
-          <div className="absolute top-0 h-full w-2.5 bg-amber-400 left-1/2 -translate-x-1/2" />
-          <div className="absolute left-0 w-full h-2.5 bg-amber-400 top-1/2 -translate-y-1/2" />
-          <div className="absolute -top-2.5 h-3 w-5 bg-amber-400 rounded-sm transform rotate-12 flex items-center justify-center">🎁</div>
+        {/* গিফট ১: লাল ও সোনালী */}
+        <div className="relative h-12 w-12 rounded-lg bg-rose-600 shadow-lg border border-rose-400">
+          <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-2.5 bg-amber-400" />
+          <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-2.5 bg-amber-400" />
+          <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-lg leading-none">
+            🎀
+          </span>
         </div>
 
-        {/* গিফট ২: সবুজ ও লাল ফিতা (সামান্য ছোট) */}
-        <div className="relative h-9 w-9 rounded-md bg-emerald-600 shadow-md flex items-center justify-center border border-emerald-500 mb-0.5">
-          <div className="absolute top-0 h-full w-2 bg-rose-500 left-1/2 -translate-x-1/2" />
-          <div className="absolute left-0 w-full h-2 bg-rose-500 top-1/2 -translate-y-1/2" />
+        {/* গিফট ২: সবুজ ও লাল */}
+        <div className="relative h-9 w-9 rounded-md bg-emerald-600 shadow-md border border-emerald-400">
+          <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-2 bg-rose-500" />
+          <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-2 bg-rose-500" />
         </div>
 
-        {/* গিফট ৩: গোল্ডেন বক্স */}
-        <div className="relative h-7 w-7 rounded-md bg-amber-400 shadow-sm flex items-center justify-center border border-amber-300 mb-0.5">
-          <div className="absolute top-0 h-full w-1.5 bg-rose-600 left-1/2 -translate-x-1/2" />
-          <div className="absolute left-0 w-full h-1.5 bg-rose-600 top-1/2 -translate-y-1/2" />
+        {/* গিফট ৩: গোল্ডেন */}
+        <div className="relative h-7 w-7 rounded-md bg-amber-400 shadow-sm border border-amber-200">
+          <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-1.5 bg-rose-600" />
+          <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 bg-rose-600" />
         </div>
-
-        {/* হালকা ক্রিসমাস টুপির ইমোজি */}
-        <span className="absolute -top-4 -left-2 text-base rotate-[-12deg]">🎅</span>
       </div>
     </>
   );
