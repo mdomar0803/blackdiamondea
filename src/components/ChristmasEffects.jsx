@@ -203,9 +203,4 @@ export default function ChristmasEffects() {
     </>
   );
 }
-'''
-# remove accidental leading space before directive
-content = content.lstrip()
-path = Path("/mnt/data/ChristmasEffects.jsx")
-path.write_text(content, encoding="utf-8")
-print(f"Created {path} ({path.stat().st_size} bytes)")
+
