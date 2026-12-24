@@ -41,8 +41,6 @@ const QUICK_PROMPTS = [
   },
 ];
 
-//const ASK_ME_LABELS = ["Ask me", "Need EA help?", "BlackDiamond AI"];
-
 function createMessageId() {
   try {
     if (
@@ -242,14 +240,14 @@ const BOT_BOTTOM = { mobile: 88, desktop: 96 };
 // বট যেখানে আছে সেখানেই থাকবে; চ্যাট বক্স তার পাশে (জায়গা না থাকলে উপরে/নিচে) বসবে
 function getChatLayout(botPos, view) {
   const { width: vw, height: vh, top: offset } = view;
-  const size = vw >= 640 ? 80 : 64;
+  const size = vw >= 640 ? 68 : 56;
   const edge = 12;
   const gap = 14;
   const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
 
   const x = botPos
     ? clamp(botPos.x, edge, vw - size - edge)
-    : vw - size - (vw >= 640 ? 12 : 16);
+    : vw - size - (vw >= 640 ? 14 : 20);
   const startBottom = vw >= 640 ? BOT_BOTTOM.desktop : BOT_BOTTOM.mobile;
   let y = clamp(botPos ? botPos.y - offset : vh - size - startBottom, edge, vh - size - edge);
   let moved = Boolean(botPos) && (x !== botPos.x || y !== botPos.y - offset);
@@ -763,7 +761,7 @@ function Authentic3DBlackDiamond({ mode }) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={`pointer-events-none block h-[64px] w-[64px] transition-all duration-300 sm:h-[80px] sm:w-[80px] ${
+      className={`pointer-events-none block h-[56px] w-[56px] transition-all duration-300 sm:h-[68px] sm:w-[68px] ${
         mode > 0 ? "scale-110 opacity-100" : "scale-100 opacity-80"
       }`}
     />
@@ -773,17 +771,12 @@ function Authentic3DBlackDiamond({ mode }) {
 function Draggable3DDiamondBot({
   isOpen,
   isThinking,
-  bubbleText,
-  showBubble,
   pos,
-  side,
   onPositionChange,
   onToggleOpen,
 }) {
   const [isDragging, setIsDragging] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  // লেখা সবসময় বটের পাশে, স্ক্রিনের ভেতরের দিকে খোলে
-  const isLeft = side === "left";
   const [isWide, setIsWide] = useState(false);
   useEffect(() => {
     const query = window.matchMedia("(min-width: 640px)");
@@ -826,8 +819,8 @@ function Draggable3DDiamondBot({
       movedRef.current = true;
     }
 
-    const width = botRef.current?.offsetWidth || 80;
-    const height = botRef.current?.offsetHeight || 80;
+    const width = botRef.current?.offsetWidth || 68;
+    const height = botRef.current?.offsetHeight || 68;
     const maxX = Math.max(12, window.innerWidth - width - 12);
     const maxY = Math.max(12, window.innerHeight - height - 12);
 
@@ -893,51 +886,10 @@ function Draggable3DDiamondBot({
           onToggleOpen();
         }
       }}
-      className={`fixed z-[9999] select-none touch-none ${
-        isLeft ? "left-4 sm:left-3" : "right-4 sm:right-3"
-      } ${
+      className={`fixed z-[9999] select-none touch-none right-5 sm:right-3.5 ${
         isDragging ? "cursor-grabbing scale-105" : "cursor-grab"
       } transition-transform duration-150`}
     >
-      <style jsx>{`
-        @keyframes bdBubbleReveal {
-          0% {
-            opacity: 0;
-            transform: translateX(var(--bd-from)) scale(0.92);
-          }
-          8%,
-          90% {
-            opacity: 1;
-            transform: translateX(0) scale(1);
-          }
-          100% {
-            opacity: 0;
-            transform: translateX(var(--bd-from)) scale(0.95);
-          }
-        }
-        .bd-bubble {
-          animation: bdBubbleReveal 6.2s ease-in-out infinite;
-        }
-      `}</style>
-
-      {!isOpen && (showBubble || isThinking) && (
-        <div
-          style={{ "--bd-from": isLeft ? "-6px" : "6px" }}
-          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 ${
-            isLeft ? "left-full ml-1.5" : "right-full mr-1.5"
-          }`}
-        >
-          <div
-            key={isThinking ? "thinking" : bubbleText}
-            className={`whitespace-nowrap rounded-xl border border-amber-300/50 bg-[#0B0B10]/95 px-2.5 py-1 text-[9.5px] font-bold tracking-wide text-amber-300 shadow-md ${
-              isLeft ? "rounded-bl-sm" : "rounded-br-sm"
-            } ${isThinking ? "opacity-100" : "bd-bubble"}`}
-          >
-            {isThinking ? "Thinking..." : bubbleText}
-          </div>
-        </div>
-      )}
-
       <Authentic3DBlackDiamond
         mode={isThinking ? 3 : isOpen ? 2 : isHovered || isDragging ? 1 : 0}
       />
@@ -977,8 +929,6 @@ export default function AIChatWidget() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-  const [bubbleIndex, setBubbleIndex] = useState(0);
-  const [showBubble, setShowBubble] = useState(true);
 
   const scrollRef = useRef(null);
   const inputRef = useRef(null);
@@ -986,21 +936,6 @@ export default function AIChatWidget() {
   const abortRef = useRef(null);
   const requestSeqRef = useRef(0);
   const loadingRef = useRef(false);
-
-  useEffect(() => {
-    if (isOpen || isLoading) {
-      setShowBubble(false);
-      return;
-    }
-
-    setShowBubble(true);
-    const interval = setInterval(() => {
-      setBubbleIndex((prev) => (prev + 1) % ASK_ME_LABELS.length);
-      setShowBubble(true);
-    }, 6200);
-
-    return () => clearInterval(interval);
-  }, [isOpen, isLoading]);
 
   useEffect(() => {
     try {
@@ -1095,8 +1030,6 @@ export default function AIChatWidget() {
   }, []);
 
   const layout = isOpen && view ? getChatLayout(botPos, view) : null;
-  // বট স্ক্রিনের বাম অর্ধেকে থাকলে লেখা ডান পাশে, নাহলে বাম পাশে
-  const botSide = botPos && view && botPos.x + 40 < view.width / 2 ? "left" : "right";
 
   const handleLeadChange = (field) => (event) => {
     const value = event.target.value;
@@ -1353,10 +1286,7 @@ export default function AIChatWidget() {
       <Draggable3DDiamondBot
         isOpen={isOpen}
         isThinking={isLoading || isStarting}
-        bubbleText={ASK_ME_LABELS[bubbleIndex]}
-        showBubble={showBubble}
         pos={layout ? layout.bot : botPos}
-        side={botSide}
         onPositionChange={setBotPos}
         onToggleOpen={() => setIsOpen((prev) => !prev)}
       />
