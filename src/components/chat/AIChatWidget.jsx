@@ -235,6 +235,63 @@ function FormattedMessage({ text }) {
   );
 }
 
+// শুরুতে বট উপরের ডান কোণায়; উপর থেকে কত px নিচে (মেনু বার ঢাকলে বাড়ান)
+const BOT_TOP = { mobile: 80, desktop: 96 };
+
+// বট যেখানে আছে সেখানেই থাকবে; চ্যাট বক্স তার পাশে (জায়গা না থাকলে উপরে/নিচে) বসবে
+function getChatLayout(botPos, view) {
+  const { width: vw, height: vh, top: offset } = view;
+  const size = vw >= 640 ? 80 : 64;
+  const edge = 12;
+  const gap = 14;
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
+
+  const x = botPos
+    ? clamp(botPos.x, edge, vw - size - edge)
+    : vw - size - (vw >= 640 ? 24 : 16);
+  const startTop = vw >= 640 ? BOT_TOP.desktop : BOT_TOP.mobile;
+  let y = clamp(botPos ? botPos.y - offset : startTop, edge, vh - size - edge);
+  let moved = Boolean(botPos) && (x !== botPos.x || y !== botPos.y - offset);
+
+  const fullHeight = Math.min(580, vh - edge * 2);
+  const spaceLeft = x - gap - edge;
+  const spaceRight = vw - (x + size) - gap - edge;
+  const sideSpace = Math.max(spaceLeft, spaceRight);
+  let panel;
+
+  if (sideSpace >= 300) {
+    // বাম বা ডান পাশে
+    const width = Math.min(400, sideSpace);
+    panel = {
+      left: spaceLeft >= spaceRight ? x - gap - width : x + size + gap,
+      top: clamp(y, edge, vh - fullHeight - edge),
+      width,
+      height: fullHeight,
+    };
+  } else {
+    // মোবাইলের মতো সরু স্ক্রিন: উপরে বা নিচে
+    const room = () => ({ above: y - gap - edge, below: vh - (y + size) - gap - edge });
+    const needed = Math.min(360, vh - size - gap - edge * 2);
+    if (Math.max(room().above, room().below) < needed) {
+      // একদম মাঝখানে জায়গা না হলে বট শুধু উপরে/নিচে একটু সরে
+      y = y + size / 2 > vh / 2 ? vh - size - edge : edge;
+      moved = true;
+    }
+    const { above, below } = room();
+    const width = Math.min(400, vw - edge * 2);
+    const height = clamp(Math.max(above, below), 220, 580);
+    panel = {
+      left: clamp(x + size / 2 - width / 2, edge, vw - width - edge),
+      top: above >= below ? Math.max(edge, y - gap - height) : y + size + gap,
+      width,
+      height,
+    };
+  }
+
+  panel.top += offset;
+  return { panel, bot: moved ? { x, y: y + offset } : botPos };
+}
+
 function BotAvatar({ compact = false }) {
   return (
     <span
@@ -364,7 +421,7 @@ function Authentic3DBlackDiamond({ mode }) {
     eyes.src = EYES_IMAGE;
 
     // রেখার ভেতরে ছুটে বেড়ানো আলো; path[0] থেকে path[1] এর দিকে যাচ্ছে
-    const runners = Array.from({ length: 30 }, (_, i) => {
+    const runners = Array.from({ length: 40 }, (_, i) => {
       const start = i % GEM_WIRES.points.length;
       const end = nextCorner(start, -1);
       return {
@@ -390,7 +447,7 @@ function Authentic3DBlackDiamond({ mode }) {
       last = now;
       const t = (now - start) / 1000;
       const level = modeRef.current;
-      angle += dt * [0.18, 0.24, 0.3, 0.45][level];
+      angle += dt * [0.18, 0.24, 0.26, 0.5][level];
       flow += dt * 2.4; // ওঠানামার ছন্দ
 
       const bob = Math.sin(flow) * 2.4;
@@ -527,12 +584,12 @@ function Authentic3DBlackDiamond({ mode }) {
       // প্রতিটা রেখার ভেতরে আলো এদিক-সেদিক ছুটছে, কোথাও থামে না
       const screen = GEM_WIRES.points.map((pt) => project(rotate(pt)));
       // হোভার করার সাথে সাথেই আলোর গতি বেড়ে যায়
-      const hurry = [0.9, 2.4, 2.7, 3.6][level];
+      const hurry = [0.9, 2.4, 2.2, 6.5][level];
       // [রং][লেজের অংশ]
       const streaks = [];
 
-      // চ্যাট খোলা থাকলে রেখায় আলো বেশি চলে
-      runners.slice(0, level >= 2 ? 30 : 18).forEach((r) => {
+      // চ্যাট খোলা থাকলে আলো বেশি, উত্তর তৈরির সময় সবচেয়ে বেশি ও দ্রুত
+      runners.slice(0, [18, 18, 26, 40][level]).forEach((r) => {
         r.done += r.speed * hurry * dt;
         let n = r.path.length;
         while (r.done >= edgeLength(r.path[n - 2], r.path[n - 1])) {
@@ -799,7 +856,7 @@ function Draggable3DDiamondBot({
 
   const style = pos
     ? { left: `${pos.x}px`, top: `${pos.y}px`, right: "auto", bottom: "auto" }
-    : undefined;
+    : { top: `var(--bd-bot-top)` };
 
   return (
     <div
@@ -827,7 +884,7 @@ function Draggable3DDiamondBot({
           onToggleOpen();
         }
       }}
-      className={`fixed bottom-5 z-[9999] select-none touch-none ${
+      className={`fixed z-[9999] select-none touch-none [--bd-bot-top:80px] sm:[--bd-bot-top:96px] ${
         isLeft ? "left-4 sm:left-6" : "right-4 sm:right-6"
       } ${
         isDragging ? "cursor-grabbing scale-105" : "cursor-grab"
@@ -854,7 +911,7 @@ function Draggable3DDiamondBot({
         }
       `}</style>
 
-      {(showBubble || isThinking) && (
+      {!isOpen && (showBubble || isThinking) && (
         <div
           style={{ "--bd-from": isLeft ? "-6px" : "6px" }}
           className={`pointer-events-none absolute top-1/2 -translate-y-1/2 ${
@@ -1007,11 +1064,30 @@ export default function AIChatWidget() {
     el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
   }, [input, isOpen, session]);
 
-  // বট স্ক্রিনের যে অর্ধেকে রাখা হয়েছে, চ্যাট ও লেখা সেই পাশেই থাকবে
-  const botSide =
-    botPos && typeof window !== "undefined" && botPos.x + 40 < window.innerWidth / 2
-      ? "left"
-      : "right";
+  // স্ক্রিনের দৃশ্যমান মাপ (মোবাইলে কিবোর্ড খুললেও ঠিক থাকে)
+  const [view, setView] = useState(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const update = () =>
+      setView({
+        width: document.documentElement.clientWidth,
+        height: vv ? vv.height : window.innerHeight,
+        top: vv ? vv.offsetTop : 0,
+      });
+    update();
+    window.addEventListener("resize", update);
+    vv?.addEventListener("resize", update);
+    vv?.addEventListener("scroll", update);
+    return () => {
+      window.removeEventListener("resize", update);
+      vv?.removeEventListener("resize", update);
+      vv?.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  const layout = isOpen && view ? getChatLayout(botPos, view) : null;
+  // বট স্ক্রিনের বাম অর্ধেকে থাকলে লেখা ডান পাশে, নাহলে বাম পাশে
+  const botSide = botPos && view && botPos.x + 40 < view.width / 2 ? "left" : "right";
 
   const handleLeadChange = (field) => (event) => {
     const value = event.target.value;
@@ -1270,8 +1346,7 @@ export default function AIChatWidget() {
         isThinking={isLoading || isStarting}
         bubbleText={ASK_ME_LABELS[bubbleIndex]}
         showBubble={showBubble}
-        // চ্যাট খুললে বট নিচের কোণায় বসে, তাই প্যানেলের নিচে ঢাকা পড়ে না
-        pos={isOpen ? null : botPos}
+        pos={layout ? layout.bot : botPos}
         side={botSide}
         onPositionChange={setBotPos}
         onToggleOpen={() => setIsOpen((prev) => !prev)}
@@ -1281,9 +1356,12 @@ export default function AIChatWidget() {
         <section
           role="dialog"
           aria-label="BlackDiamond support chat"
-          className={`bd-chat-panel fixed bottom-[7.25rem] sm:bottom-32 z-[9999] flex h-[min(68dvh,580px)] max-h-[calc(100dvh-10rem)] w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-[24px] border border-amber-400/35 bg-white/95 shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur-2xl animate-in fade-in slide-in-from-bottom-2 duration-200 dark:bg-[#0B0B10]/95 sm:w-[400px] ${
-            botSide === "left" ? "left-3 sm:left-5" : "right-3 sm:right-5"
-          }`}
+          style={
+            layout
+              ? { ...layout.panel, right: "auto", bottom: "auto", maxHeight: "none" }
+              : undefined
+          }
+          className="bd-chat-panel fixed z-[9999] flex flex-col overflow-hidden rounded-[24px] border border-amber-400/35 bg-white/95 shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur-2xl animate-in fade-in slide-in-from-bottom-2 duration-200 dark:bg-[#0B0B10]/95"
         >
           <div className="pointer-events-none absolute inset-x-6 top-0 z-10 h-[1.5px] bg-gradient-to-r from-transparent via-amber-400/90 to-transparent" />
 
