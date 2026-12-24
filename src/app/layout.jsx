@@ -2,6 +2,7 @@
 import "./globals.css";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import RootLayoutClient from "@/components/shared/RootLayoutClient";
+import ChristmasEffects from "@/components/ChristmasEffects";
 
 const siteUrl = "https://app.blackdiamondea.info";
 
@@ -129,6 +130,7 @@ export default function RootLayout({ children }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
+        <ChristmasEffects />
         <RootLayoutClient>{children}</RootLayoutClient>
       </body>
     </html>
