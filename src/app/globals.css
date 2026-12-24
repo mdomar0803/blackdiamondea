@@ -569,65 +569,6 @@ body {
 }
 
 
-/* --- GetFreeAIButton (White/Black Glass by default, Blue/Gold on Hover) --- */
-.bd-free-ai-bubble {
-  background: rgba(255, 255, 255, 0.96);
-  color: #0f172a;
-  border: 1.5px solid rgba(2, 132, 199, 0.45);
-  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.14);
-  transition: all 0.3s ease;
-}
-.bd-free-ai-bubble-wrap:hover .bd-free-ai-bubble {
-  border-color: #0284c7;
-  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.25);
-}
-.bd-free-ai-pointer {
-  border-left-color: rgba(2, 132, 199, 0.6);
-}
-
-.bd-free-ai-btn {
-  background: rgba(255, 255, 255, 0.96);
-  color: #0284c7;
-  border: 2px solid rgba(2, 132, 199, 0.55);
-  box-shadow: 0 6px 22px rgba(2, 132, 199, 0.2);
-  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.bd-free-ai-btn:hover {
-  background: linear-gradient(135deg, #0ea5e9, #0284c7, #2563eb);
-  color: #ffffff;
-  border-color: #38bdf8;
-  box-shadow: 0 10px 28px rgba(2, 132, 199, 0.55);
-}
-
-/* Dark Mode (Obsidian Black & Gold) */
-.dark .bd-free-ai-bubble {
-  background: rgba(11, 11, 16, 0.95);
-  color: #fde68a;
-  border: 1.5px solid rgba(245, 158, 11, 0.45);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
-}
-.dark .bd-free-ai-bubble-wrap:hover .bd-free-ai-bubble {
-  border-color: #fcd34d;
-  box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
-}
-.dark .bd-free-ai-pointer {
-  border-left-color: rgba(245, 158, 11, 0.65);
-}
-
-.dark .bd-free-ai-btn {
-  background: rgba(11, 11, 16, 0.95);
-  color: #fcd34d;
-  border: 2px solid rgba(251, 191, 36, 0.6);
-  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.75);
-}
-.dark .bd-free-ai-btn:hover {
-  background: linear-gradient(135deg, #fcd34d, #f59e0b, #d97706);
-  color: #000000;
-  border-color: #fde68a;
-  box-shadow: 0 0 28px rgba(251, 191, 36, 0.65);
-}
-
-
 /* --- 2. TelegramButton (White/Black Glass by default, Blue/Gold on Hover) --- */
 .bd-tg-bubble {
   background: rgba(255, 255, 255, 0.96);

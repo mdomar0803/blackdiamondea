@@ -6,7 +6,6 @@ import { Header } from "@/components/shared/header";
 import Footer from "@/components/shared/footer";
 import { ThemeProvider } from "@/components/theme-provider";
 import TelegramButton from "@/components/shared/TelegramButton";
-import GetFreeAIButton from "@/components/shared/GetFreeAIButton";
 import AIChatWidget from "@/components/chat/AIChatWidget";
 import ScrollToTop from "@/components/shared/scroll-to-top";
 import SocialSidebar from "@/components/shared/SocialSidebar";
@@ -44,7 +43,6 @@ export default function RootLayoutClient({ children }) {
         <>
           <SocialSidebar />
           <ScrollToTop />
-          <GetFreeAIButton />
           <AIChatWidget />
           <TelegramButton />
           {/* <FreeOfferPopupGlobal /> */}
