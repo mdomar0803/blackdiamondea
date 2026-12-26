@@ -2,6 +2,10 @@
 
 import React, { useEffect, useRef } from "react";
 
+/* ================= চালু/বন্ধ সুইচ (এখান থেকেই true / false করুন) ================= */
+const SHOW_TREE = false; // ক্রিসমাস ট্রি ও গিফট: চালু করতে true, বন্ধ করতে false
+const SHOW_SNOW = true;  // তুষারপাত (বরফ): চালু করতে true, বন্ধ করতে false
+
 /* ================= সেটিংস (দরকার হলে এখান থেকে বদলান) ================= */
 const MOBILE_BREAKPOINT = 768;
 const SETTINGS = {
@@ -416,11 +420,15 @@ export default function ChristmasEffects() {
   const sceneRef = useRef(null);
 
   useEffect(() => {
-    const snowCanvas = snowRef.current;
-    const sceneCanvas = sceneRef.current;
-    const snow = snowCanvas?.getContext("2d");
-    const scene = sceneCanvas?.getContext("2d");
-    if (!snow || !scene) return;
+    // দুটোই বন্ধ থাকলে কিছুই রান হবে না
+    if (!SHOW_TREE && !SHOW_SNOW) return;
+
+    const snowCanvas = SHOW_SNOW ? snowRef.current : null;
+    const sceneCanvas = SHOW_TREE ? sceneRef.current : null;
+    const snow = snowCanvas ? snowCanvas.getContext("2d") : null;
+    const scene = sceneCanvas ? sceneCanvas.getContext("2d") : null;
+
+    if ((SHOW_SNOW && !snow) || (SHOW_TREE && !scene)) return;
 
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let width = 0;
@@ -462,52 +470,57 @@ export default function ChristmasEffects() {
       const mobile = width < MOBILE_BREAKPOINT;
       config = mobile ? SETTINGS.mobile : SETTINGS.desktop;
 
-      snowCanvas.width = width * dpr;
-      snowCanvas.height = height * dpr;
-      snow.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const T = config.treeHeight(height);
-      const gifts = mobile ? GIFTS_MOBILE : GIFTS_DESKTOP;
-      const cx = T * (0.36 - config.hidden * 0.72);
-      const rightEdge = Math.max(0.38, ...gifts.map((gift) => gift[0] + gift[2] * 1.2));
-      const sceneW = Math.ceil(cx + rightEdge * T + 8);
-      const sceneH = Math.ceil(T * 1.02);
-      const floor = T * 0.955;
-
-      sceneCanvas.width = sceneW * dpr;
-      sceneCanvas.height = sceneH * dpr;
-      sceneCanvas.style.width = `${sceneW}px`;
-      sceneCanvas.style.height = `${sceneH}px`;
-      scene.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const [tree, treeCtx] = makeCanvas(sceneW, sceneH, dpr);
-      paintTree(treeCtx, cx, T);
-      const [front, frontCtx] = makeCanvas(sceneW, sceneH, dpr);
-      paintGround(frontCtx, cx, floor, T, sceneW);
-      // তালিকার ক্রমেই আঁকা হয়, তাই উপরের বক্সগুলো নিচের বক্সের উপর বসে
-      gifts.forEach((gift) => paintGift(frontCtx, cx, floor, T, gift));
-      art = { tree, front, cx, T, sceneW, sceneH, floor, gifts };
-
-      const rand = seeded(9);
-      const colors = ["#fde047", "#fb7185", "#60a5fa", "#4ade80", "#fff7d6"];
-      lights = Array.from({ length: mobile ? 34 : 60 }, (_, i) => {
-        const k = 0.1 + Math.sqrt(rand()) * 0.84;
-        return {
-          x: cx + (rand() * 2 - 1) * halfWidthAt(k) * T * 0.88,
-          y: treeY(k, T),
-          color: colors[i % colors.length],
-          phase: rand() * TAU,
-          rate: 1.2 + rand() * 2.2,
-        };
-      });
-
       sprites = makeFlakeSprites(dpr);
-      flakes = Array.from({ length: config.flakes }, () => createFlake(true));
+
+      if (SHOW_SNOW && snowCanvas && snow) {
+        snowCanvas.width = width * dpr;
+        snowCanvas.height = height * dpr;
+        snow.setTransform(dpr, 0, 0, dpr, 0, 0);
+        flakes = Array.from({ length: config.flakes }, () => createFlake(true));
+      }
+
+      if (SHOW_TREE && sceneCanvas && scene) {
+        const T = config.treeHeight(height);
+        const gifts = mobile ? GIFTS_MOBILE : GIFTS_DESKTOP;
+        const cx = T * (0.36 - config.hidden * 0.72);
+        const rightEdge = Math.max(0.38, ...gifts.map((gift) => gift[0] + gift[2] * 1.2));
+        const sceneW = Math.ceil(cx + rightEdge * T + 8);
+        const sceneH = Math.ceil(T * 1.02);
+        const floor = T * 0.955;
+
+        sceneCanvas.width = sceneW * dpr;
+        sceneCanvas.height = sceneH * dpr;
+        sceneCanvas.style.width = `${sceneW}px`;
+        sceneCanvas.style.height = `${sceneH}px`;
+        scene.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const [tree, treeCtx] = makeCanvas(sceneW, sceneH, dpr);
+        paintTree(treeCtx, cx, T);
+        const [front, frontCtx] = makeCanvas(sceneW, sceneH, dpr);
+        paintGround(frontCtx, cx, floor, T, sceneW);
+        // তালিকার ক্রমেই আঁকা হয়, তাই উপরের বক্সগুলো নিচের বক্সের উপর বসে
+        gifts.forEach((gift) => paintGift(frontCtx, cx, floor, T, gift));
+        art = { tree, front, cx, T, sceneW, sceneH, floor, gifts };
+
+        const rand = seeded(9);
+        const colors = ["#fde047", "#fb7185", "#60a5fa", "#4ade80", "#fff7d6"];
+        lights = Array.from({ length: mobile ? 34 : 60 }, (_, i) => {
+          const k = 0.1 + Math.sqrt(rand()) * 0.84;
+          return {
+            x: cx + (rand() * 2 - 1) * halfWidthAt(k) * T * 0.88,
+            y: treeY(k, T),
+            color: colors[i % colors.length],
+            phase: rand() * TAU,
+            rate: 1.2 + rand() * 2.2,
+          };
+        });
+      }
     };
 
     /* --- লেখা ও বাটনের উপর তুষার জমার জায়গা --- */
     let ledges = new Map();
     const updateLedges = () => {
+      if (!SHOW_SNOW) return;
       const next = new Map();
       document.querySelectorAll("h1, h2, h3, button, .bd-snow-ledge").forEach((el) => {
         let rect = el.getBoundingClientRect();
@@ -527,9 +540,10 @@ export default function ChristmasEffects() {
       });
       ledges = next;
     };
+
     let scrollFrame = 0;
     const handleScroll = () => {
-      if (scrollFrame) return;
+      if (scrollFrame || !SHOW_SNOW) return;
       scrollFrame = requestAnimationFrame(() => {
         scrollFrame = 0;
         updateLedges();
@@ -550,10 +564,13 @@ export default function ChristmasEffects() {
     build();
     updateLedges();
     window.addEventListener("resize", handleResize);
-    window.addEventListener("scroll", handleScroll, { passive: true, capture: true });
-    const ledgeTimer = window.setInterval(updateLedges, 1200);
+    if (SHOW_SNOW) {
+      window.addEventListener("scroll", handleScroll, { passive: true, capture: true });
+    }
+    const ledgeTimer = SHOW_SNOW ? window.setInterval(updateLedges, 1200) : 0;
 
     const drawSnow = (now, dt, t) => {
+      if (!snow || !sprites) return;
       snow.clearRect(0, 0, width, height);
       // মাঝে মাঝে হালকা দমকা হাওয়া
       const wind = Math.sin(t * 0.17) * 14 + Math.sin(t * 0.53 + 2) * 7;
@@ -603,7 +620,13 @@ export default function ChristmasEffects() {
         if (f.ledge) {
           // জমা তুষার একটু চ্যাপ্টা; গলার সময় আরও ছড়িয়ে পড়ে
           const r = Math.min(size, 4);
-          snow.drawImage(sprites.soft, f.x - r * (1 + melt), f.y - r * 0.7, r * 2 * (1 + melt), r * 1.4 * (1 - melt * 0.6));
+          snow.drawImage(
+            sprites.soft,
+            f.x - r * (1 + melt),
+            f.y - r * 0.7,
+            r * 2 * (1 + melt),
+            r * 1.4 * (1 - melt * 0.6)
+          );
         } else if (f.crystal) {
           snow.save();
           snow.translate(f.x, f.y);
@@ -618,6 +641,7 @@ export default function ChristmasEffects() {
     };
 
     const drawScene = (t) => {
+      if (!scene || !art || !sprites) return;
       const { tree, front, cx, T, sceneW, sceneH, floor, gifts } = art;
       scene.clearRect(0, 0, sceneW, sceneH);
 
@@ -694,8 +718,8 @@ export default function ChristmasEffects() {
     const render = (now) => {
       const dt = Math.min(now - last, 50) / 1000;
       last = now;
-      drawSnow(now, dt, now / 1000);
-      drawScene(now / 1000);
+      if (SHOW_SNOW) drawSnow(now, dt, now / 1000);
+      if (SHOW_TREE) drawScene(now / 1000);
       rafId = requestAnimationFrame(render);
     };
     rafId = requestAnimationFrame(render);
@@ -704,41 +728,49 @@ export default function ChristmasEffects() {
       cancelAnimationFrame(rafId);
       cancelAnimationFrame(scrollFrame);
       window.clearTimeout(resizeTimer);
-      window.clearInterval(ledgeTimer);
+      if (ledgeTimer) window.clearInterval(ledgeTimer);
       window.removeEventListener("resize", handleResize);
-      window.removeEventListener("scroll", handleScroll, { capture: true });
+      if (SHOW_SNOW) {
+        window.removeEventListener("scroll", handleScroll, { capture: true });
+      }
     };
   }, []);
+
+  if (!SHOW_TREE && !SHOW_SNOW) return null;
 
   return (
     <>
       {/* ক্রিসমাস ট্রি ও গিফট: বাম নিচের কোণা */}
-      <canvas
-        ref={sceneRef}
-        role="img"
-        aria-label="Merry Christmas and Happy New Year decoration"
-        style={{
-          position: "fixed",
-          left: 0,
-          bottom: 0,
-          pointerEvents: "none",
-          userSelect: "none",
-          zIndex: SCENE_Z,
+      {SHOW_TREE && (
+        <canvas
+          ref={sceneRef}
+          role="img"
+          aria-label="Merry Christmas and Happy New Year decoration"
+          style={{
+            position: "fixed",
+            left: 0,
+            bottom: 0,
+            pointerEvents: "none",
+            userSelect: "none",
+            zIndex: SCENE_Z,
           }}
-      />
+        />
+      )}
       {/* তুষারপাত */}
-      <canvas
-        ref={snowRef}
-        aria-hidden="true"
-        style={{
-          position: "fixed",
-          inset: 0,
-          width: "100vw",
-          height: "100vh",
-          pointerEvents: "none",
-          zIndex: SNOW_Z,
-        }}
-      />
+      {SHOW_SNOW && (
+        <canvas
+          ref={snowRef}
+          aria-hidden="true"
+          style={{
+            position: "fixed",
+            inset: 0,
+            width: "100vw",
+            height: "100vh",
+            pointerEvents: "none",
+            zIndex: SNOW_Z,
+          }}
+        />
+      )}
     </>
   );
 }
