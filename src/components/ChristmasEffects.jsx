@@ -8,8 +8,13 @@ const SHOW_SNOW = true;       // তুষারপাত (বরফ): চাল
 const SHOW_NEW_YEAR = true;   // নিউ ইয়ার সাজ (3D ক্যালেন্ডার, আলোর মালা, কনফেটি, আতশবাজি): চালু করতে true, বন্ধ করতে false
 
 // টেস্ট করার জন্য (দেখা শেষ হলে আগের মতো করে দেবেন)
+const TEST_PARTY = false;     // true করলে ৩১ ডিসেম্বরের চিকচিক ও আতশবাজি এখনই দেখা যাবে
 const TEST_MIDNIGHT = false;  // true করলে রাত ১২টার পরের দৃশ্য এখনই দেখা যাবে
 const TEST_YEAR = 0;          // যেমন 2028 লিখলে 2028-এর রং ও সাজ দেখা যাবে, স্বাভাবিক অবস্থায় 0
+
+/* ================= উৎসব কবে থেকে কবে ================= */
+// ৩১ ডিসেম্বর (দিনের শুরু) থেকে চিকচিক ও আতশবাজি শুরু, জানুয়ারির এই তারিখ পর্যন্ত চলবে
+const NEW_YEAR_LAST_DAY = 2;
 
 /* ================= প্রতি বছরের থিম (সাল দেখে নিজে নিজে বদলায়) =================
    main/dark = ক্যালেন্ডারের রং, glow = আভা, lights = মালা/কনফেটি/আতশবাজির রং */
@@ -76,7 +81,7 @@ function realYearState(now) {
   const month = now.getMonth();
   const date = now.getDate();
 
-  if (month === 0 && date <= 3) {
+  if (month === 0 && date <= NEW_YEAR_LAST_DAY) {
     return {
       isNewYear: true,
       targetYear: year,
@@ -110,6 +115,11 @@ function realYearState(now) {
     minutes: Math.floor((diff / (1000 * 60)) % 60),
     seconds: Math.floor((diff / 1000) % 60),
   };
+}
+
+// চিকচিক ও আতশবাজির সময় কিনা: ৩১ ডিসেম্বর থেকে ২ জানুয়ারি
+function isPartyTime(state, now = new Date()) {
+  return TEST_PARTY || state.isNewYear || (now.getMonth() === 11 && now.getDate() === 31);
 }
 
 /* ---------------- বরফের টুপি (ঝুরি সহ) ---------------- */
@@ -974,7 +984,7 @@ export default function ChristmasEffects() {
     const drawFireworks = (now, dt, isNewYear) => {
       if (!snow || calm) return;
 
-      // রাত ১২টার পর ঘন ঘন বড় আতশবাজি, তার আগে মাঝে মাঝে ছোট
+      // রাত ১২টার পর ঘন ঘন বড় আতশবাজি, ৩১ তারিখ দিনে মাঝে মাঝে ছোট
       if (now > nextBurst) {
         launchRocket(isNewYear);
         if (isNewYear && Math.random() > 0.5) launchRocket(true);
@@ -1098,8 +1108,13 @@ export default function ChristmasEffects() {
           const ny = getNextYearState();
           const colors = themeFor(ny.targetYear).lights;
           drawGarland(now / 1000, colors);
-          drawConfetti(dt, now / 1000, colors);
-          drawFireworks(now, dt, ny.isNewYear);
+          if (isPartyTime(ny)) {
+            drawConfetti(dt, now / 1000, colors);
+            drawFireworks(now, dt, ny.isNewYear);
+          } else if (rockets.length || sparks.length) {
+            rockets = [];
+            sparks = [];
+          }
         }
       }
       if (SHOW_TREE) drawScene(now / 1000);
