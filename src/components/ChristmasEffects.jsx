@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 /* ================= চালু/বন্ধ সুইচ (এখান থেকেই true / false করুন) ================= */
 const SHOW_TREE = false;      // ক্রিসমাস ট্রি ও গিফট: চালু করতে true, বন্ধ করতে false
 const SHOW_SNOW = true;       // তুষারপাত (বরফ): চালু করতে true, বন্ধ করতে false
-const SHOW_NEW_YEAR = true;   // নিউ ইয়ার কাউন্টডাউন + রাত ১২টার আতশবাজি: চালু করতে true, বন্ধ করতে false
+const SHOW_NEW_YEAR = true;   // 3D ফ্লিপ নিউ ইয়ার কাউন্টডাউন + আতশবাজি: চালু করতে true, বন্ধ করতে false
 
 // চাইলে টেস্ট করার জন্য true করে আগে থেকেই আতশবাজি দেখতে পারেন (পরে false করে দেবেন)
 const TEST_FIREWORKS = false;
@@ -15,7 +15,7 @@ const MOBILE_BREAKPOINT = 768;
 const SETTINGS = {
   desktop: {
     treeHeight: (vh) => Math.min(430, Math.max(260, vh * 0.6)),
-    hidden: 0.12, // গাছের কতটুকু স্ক্রিনের বাম পাশের বাইরে থাকবে (0 = পুরোটা দেখা যাবে)
+    hidden: 0.12,
     flakes: 170,
   },
   mobile: {
@@ -24,12 +24,11 @@ const SETTINGS = {
     flakes: 70,
   },
 };
-const SNOW_REST_MS = 10000; // লেখা/বাটনের উপর তুষার কতক্ষণ থাকবে
-const SNOW_MELT_MS = 4000;  // তারপর কতক্ষণে গলে মিলিয়ে যাবে
-const SCENE_Z = 9990;       // চ্যাটবটের (9999) নিচে, তাই চ্যাট বক্স ঢাকা পড়ে না
+const SNOW_REST_MS = 10000;
+const SNOW_MELT_MS = 4000;
+const SCENE_Z = 9990;
 const SNOW_Z = 99990;
 
-// একই গাছ যেন প্রতিবার একই রকম আঁকা হয়
 const seeded = (seed) => () => {
   seed = (seed * 16807) % 2147483647;
   return (seed - 1) / 2147483646;
@@ -48,13 +47,11 @@ const TAU = Math.PI * 2;
 const pad = (n) => String(n).padStart(2, "0");
 
 /* ---------------- নিউ ইয়ার কাউন্টডাউন হেল্পার ---------------- */
-// প্রতি বছর নিজে থেকেই পরবর্তী বছর হিসাব করবে (২০২৬ -> ২০২৭, ২০২৭ -> ২০২৮...)
 function getNextYearState(now = new Date()) {
   const year = now.getFullYear();
-  const month = now.getMonth(); // 0 = January
+  const month = now.getMonth();
   const date = now.getDate();
 
-  // ১–৩ জানুয়ারি পর্যন্ত বর্তমান নতুন বছরের শুভেচ্ছা ও আতশবাজি দেখাবে
   if (month === 0 && date <= 3) {
     return {
       isNewYear: true,
@@ -91,6 +88,71 @@ function getNextYearState(now = new Date()) {
   };
 }
 
+/* ---------------- 3D সাদা স্টোন ফ্লিপ-কার্ড কম্পোনেন্ট ---------------- */
+function FlipUnit({ value, label }) {
+  const [prev, setPrev] = useState(value);
+  const [curr, setCurr] = useState(value);
+  const [flipping, setFlipping] = useState(false);
+
+  useEffect(() => {
+    if (value === curr) return;
+    setPrev(curr);
+    setCurr(value);
+    setFlipping(true);
+    const timer = setTimeout(() => setFlipping(false), 620);
+    return () => clearTimeout(timer);
+  }, [value, curr]);
+
+  const cardBase =
+    "relative flex h-[54px] w-[52px] sm:h-[68px] sm:w-[66px] items-center justify-center rounded-xl";
+
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      {/* 3D সাদা স্টোন বক্স (তুষার জমার জন্য bd-snow-ledge) */}
+      <div
+        className="bd-snow-ledge bd-flip-card relative rounded-xl"
+        style={{ perspective: "650px" }}
+      >
+        <div
+          className={`${cardBase} bg-gradient-to-b from-white via-[#f3f5f8] to-[#dde3eb] border border-white/90 shadow-[0_10px_22px_rgba(0,0,0,0.45),0_3px_0_#b8c2d0,0_5px_0_#94a3b8,inset_0_2px_2px_rgba(255,255,255,0.95)]`}
+        >
+          {/* ওপরের স্থির অর্ধেক (নতুন সংখ্যা) */}
+          <div className="bd-flip-half bd-flip-top">
+            <span>{curr}</span>
+          </div>
+
+          {/* নিচের স্থির অর্ধেক (আগের সংখ্যা ফ্লিপ করার সময়) */}
+          <div className="bd-flip-half bd-flip-bottom">
+            <span>{flipping ? prev : curr}</span>
+          </div>
+
+          {/* ফ্লিপ হওয়া ওপরের পাতা (উল্টে নিচে পড়ে) */}
+          {flipping && (
+            <div key={`top-${curr}-${prev}`} className="bd-flip-leaf bd-flip-leaf-top">
+              <span>{prev}</span>
+            </div>
+          )}
+
+          {/* ফ্লিপ হওয়া নিচের পাতা (নতুন সংখ্যা হয়ে বসে) */}
+          {flipping && (
+            <div key={`bot-${curr}-${prev}`} className="bd-flip-leaf bd-flip-leaf-bottom">
+              <span>{curr}</span>
+            </div>
+          )}
+
+          {/* মাঝখানের বাস্তবসম্মত ফ্লিপ ভাঁজ / শ্যাডো লাইন */}
+          <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 h-[1.5px] -translate-y-1/2 bg-black/20 shadow-[0_1px_1px_rgba(255,255,255,0.85)]" />
+        </div>
+      </div>
+
+      {/* নিচের লেবেল */}
+      <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.16em] text-amber-300/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+        {label}
+      </span>
+    </div>
+  );
+}
+
 /* ---------------- গাছ ---------------- */
 const halfWidthAt = (k) => 0.015 + 0.33 * Math.pow(k, 0.92);
 const treeY = (k, T) => T * (0.12 + 0.76 * k);
@@ -99,7 +161,6 @@ function paintTree(g, cx, T) {
   const rand = seeded(20261225);
   const unit = T / 400;
 
-  // কাণ্ড
   const trunk = g.createLinearGradient(cx - T * 0.045, 0, cx + T * 0.045, 0);
   trunk.addColorStop(0, "#3b2112");
   trunk.addColorStop(0.45, "#7a4a28");
@@ -107,7 +168,6 @@ function paintTree(g, cx, T) {
   g.fillStyle = trunk;
   g.fillRect(cx - T * 0.04, T * 0.82, T * 0.08, T * 0.13);
 
-  // ভেতরের ঘন অংশ
   g.fillStyle = "#062a1a";
   g.beginPath();
   g.moveTo(cx, treeY(0, T));
@@ -141,7 +201,6 @@ function paintTree(g, cx, T) {
     }
   };
 
-  // নিচ থেকে উপরে স্তরে স্তরে ডাল
   const tiers = 13;
   for (let tier = tiers; tier >= 1; tier--) {
     const k = tier / tiers;
@@ -166,7 +225,6 @@ function paintTree(g, cx, T) {
   }
   needleBranch(cx, treeY(0.1, T), cx, treeY(-0.02, T), 0, 2);
 
-  // সোনালি টিনসেল আর মুক্তোর মালা
   const garland = (k0, k1, beads, color) => {
     const x0 = cx - halfWidthAt(k0) * T * 0.9;
     const x1 = cx + halfWidthAt(k1) * T * 0.9;
@@ -461,7 +519,6 @@ export default function ChristmasEffects() {
   const sceneRef = useRef(null);
   const [nyState, setNyState] = useState(null);
 
-  // নিউ ইয়ার কাউন্টডাউন টাইমার (প্রতি সেকেন্ডে আপডেট হবে)
   useEffect(() => {
     if (!SHOW_NEW_YEAR) return;
 
@@ -471,7 +528,6 @@ export default function ChristmasEffects() {
     return () => window.clearInterval(timer);
   }, []);
 
-  // তুষারপাত, ক্রিসমাস ট্রি এবং রাত ১২টার পরের আতশবাজি
   useEffect(() => {
     if (!SHOW_TREE && !SHOW_SNOW && !SHOW_NEW_YEAR) return;
 
@@ -493,7 +549,6 @@ export default function ChristmasEffects() {
     let flakes = [];
     let lights = [];
 
-    // আতশবাজির পার্টিকেল
     const fwColors = ["#fde047", "#f59e0b", "#fb7185", "#60a5fa", "#4ade80", "#c084fc", "#ffffff"];
     let sparks = [];
     let lastBurst = 0;
@@ -597,7 +652,6 @@ export default function ChristmasEffects() {
       }
     };
 
-    /* --- লেখা ও বাটনের উপর তুষার জমার জায়গা --- */
     let ledges = new Map();
     const updateLedges = () => {
       if (!SHOW_SNOW) return;
@@ -610,7 +664,7 @@ export default function ChristmasEffects() {
           range.selectNodeContents(el);
           rect = range.getBoundingClientRect();
         }
-        if (rect.width < 40 || rect.height < 14 || rect.bottom < 0 || rect.top > height) return;
+        if (rect.width < 36 || rect.height < 14 || rect.bottom < 0 || rect.top > height) return;
         next.set(el, {
           left: rect.left + 4,
           right: rect.right - 4,
@@ -733,7 +787,7 @@ export default function ChristmasEffects() {
         s.x += s.vx * dt;
         s.y += s.vy * dt;
         s.vx *= 0.985;
-        s.vy = s.vy * 0.985 + 95 * dt; // হালকা গ্র্যাভিটি
+        s.vy = s.vy * 0.985 + 95 * dt;
         s.life -= s.decay * dt;
         if (s.life <= 0) continue;
 
@@ -849,6 +903,90 @@ export default function ChristmasEffects() {
 
   return (
     <>
+      {/* 3D ফ্লিপ-ক্লক অ্যানিমেশন স্টাইল */}
+      <style jsx global>{`
+        .bd-flip-half,
+        .bd-flip-leaf {
+          position: absolute;
+          left: 0;
+          width: 100%;
+          height: 50%;
+          overflow: hidden;
+          display: flex;
+          justify-content: center;
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+          font-weight: 900;
+          font-size: 1.7rem;
+          color: #111827;
+          letter-spacing: -0.03em;
+          backface-visibility: hidden;
+        }
+        @media (min-width: 640px) {
+          .bd-flip-half,
+          .bd-flip-leaf {
+            font-size: 2.25rem;
+          }
+        }
+        .bd-flip-half span,
+        .bd-flip-leaf span {
+          display: block;
+          line-height: 1;
+        }
+        .bd-flip-top,
+        .bd-flip-leaf-top {
+          top: 0;
+          align-items: flex-end;
+          border-radius: 11px 11px 0 0;
+          background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
+        }
+        .bd-flip-top span,
+        .bd-flip-leaf-top span {
+          transform: translateY(50%);
+        }
+        .bd-flip-bottom,
+        .bd-flip-leaf-bottom {
+          bottom: 0;
+          align-items: flex-start;
+          border-radius: 0 0 11px 11px;
+          background: linear-gradient(180deg, #e7ecf3 0%, #d4dce7 100%);
+        }
+        .bd-flip-bottom span,
+        .bd-flip-leaf-bottom span {
+          transform: translateY(-50%);
+        }
+        .bd-flip-leaf-top {
+          z-index: 15;
+          transform-origin: 50% 100%;
+          animation: bdFlipDown 0.3s ease-in forwards;
+        }
+        .bd-flip-leaf-bottom {
+          z-index: 16;
+          transform-origin: 50% 0%;
+          transform: rotateX(90deg);
+          animation: bdFlipUp 0.32s 0.28s ease-out forwards;
+        }
+        @keyframes bdFlipDown {
+          0% {
+            transform: rotateX(0deg);
+            filter: brightness(1);
+          }
+          100% {
+            transform: rotateX(-90deg);
+            filter: brightness(0.72);
+          }
+        }
+        @keyframes bdFlipUp {
+          0% {
+            transform: rotateX(90deg);
+            filter: brightness(0.75);
+          }
+          100% {
+            transform: rotateX(0deg);
+            filter: brightness(1);
+          }
+        }
+      `}</style>
+
       {/* ক্রিসমাস ট্রি ও গিফট: বাম নিচের কোণা */}
       {SHOW_TREE && (
         <canvas
@@ -882,50 +1020,38 @@ export default function ChristmasEffects() {
         />
       )}
 
-      {/* নিউ ইয়ার কাউন্টডাউন কার্ড: বাম নিচের কোণা (ট্রি বন্ধ থাকলে পরিষ্কার দেখাবে) */}
+      {/* 3D সাদা স্টোন ফ্লিপ-ক্লক নিউ ইয়ার কাউন্টডাউন (বাম নিচের কোণা) */}
       {SHOW_NEW_YEAR && nyState && (
         <div
-          className="bd-snow-ledge fixed bottom-4 left-4 select-none rounded-2xl border border-amber-400/35 bg-[#0B0B10]/85 px-4 py-3 text-white shadow-[0_12px_35px_rgba(0,0,0,0.55)] backdrop-blur-xl sm:bottom-5 sm:left-5"
-          style={{ zIndex: SCENE_Z + 1 }}
+          className="fixed bottom-4 left-4 select-none sm:bottom-6 sm:left-6"
+          style={{ zIndex: SCENE_Z + 2 }}
           aria-live="polite"
         >
-          <div className="pointer-events-none absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-amber-400/80 to-transparent" />
-
           {nyState.isNewYear ? (
-            <div className="flex items-center gap-2 py-1">
-              <span className="text-lg">🎉</span>
-              <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-500 bg-clip-text text-sm font-black tracking-wide text-transparent">
-                Happy New Year {nyState.targetYear}!
-              </span>
+            <div className="bd-snow-ledge rounded-2xl border border-white/80 bg-gradient-to-b from-white via-[#f1f5f9] to-[#dbe3ed] px-5 py-3.5 shadow-[0_14px_32px_rgba(0,0,0,0.5),0_4px_0_#94a3b8]">
+              <div className="flex items-center gap-2.5">
+                <span className="text-xl">🎉</span>
+                <span className="text-base font-black tracking-wide text-slate-900 sm:text-lg">
+                  Happy New Year {nyState.targetYear}!
+                </span>
+              </div>
             </div>
           ) : (
-            <div className="space-y-1.5">
-              <p className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300/90">
-                New Year {nyState.targetYear} In
-              </p>
-              <div className="flex items-center gap-2 text-center font-mono">
-                {[
-                  { label: "D", value: pad(nyState.days) },
-                  { label: "H", value: pad(nyState.hours) },
-                  { label: "M", value: pad(nyState.minutes) },
-                  { label: "S", value: pad(nyState.seconds) },
-                ].map((unit, idx) => (
-                  <React.Fragment key={unit.label}>
-                    <div className="min-w-[38px] rounded-lg border border-amber-500/25 bg-black/50 px-1.5 py-1">
-                      <div className="text-base font-black leading-none text-amber-300">
-                        {unit.value}
-                      </div>
-                      <div className="mt-0.5 text-[9px] font-semibold text-zinc-400">
-                        {unit.label}
-                      </div>
-                    </div>
-                    {idx < 3 && (
-                      <span className="-mx-1 text-xs font-bold text-amber-500/60">
-                        :
-                      </span>
-                    )}
-                  </React.Fragment>
-                ))}
+            <div className="flex flex-col items-start gap-2.5">
+              {/* উপরের শিরোনাম */}
+              <div className="bd-snow-ledge inline-flex items-center gap-1.5 rounded-full border border-amber-400/45 bg-[#0B0B10]/85 px-3.5 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.5)] backdrop-blur-md">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]" />
+                <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.18em] text-amber-300">
+                  Happy New Year {nyState.targetYear} In
+                </span>
+              </div>
+
+              {/* ৪টি বড় 3D সাদা স্টোন ফ্লিপ বক্স */}
+              <div className="flex items-center gap-2 sm:gap-2.5">
+                <FlipUnit value={pad(nyState.days)} label="Days" />
+                <FlipUnit value={pad(nyState.hours)} label="Hours" />
+                <FlipUnit value={pad(nyState.minutes)} label="Min" />
+                <FlipUnit value={pad(nyState.seconds)} label="Sec" />
               </div>
             </div>
           )}
