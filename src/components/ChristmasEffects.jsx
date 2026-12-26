@@ -1,10 +1,14 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 /* ================= চালু/বন্ধ সুইচ (এখান থেকেই true / false করুন) ================= */
-const SHOW_TREE = false; // ক্রিসমাস ট্রি ও গিফট: চালু করতে true, বন্ধ করতে false
-const SHOW_SNOW = true;  // তুষারপাত (বরফ): চালু করতে true, বন্ধ করতে false
+const SHOW_TREE = false;      // ক্রিসমাস ট্রি ও গিফট: চালু করতে true, বন্ধ করতে false
+const SHOW_SNOW = true;       // তুষারপাত (বরফ): চালু করতে true, বন্ধ করতে false
+const SHOW_NEW_YEAR = true;   // নিউ ইয়ার কাউন্টডাউন + রাত ১২টার আতশবাজি: চালু করতে true, বন্ধ করতে false
+
+// চাইলে টেস্ট করার জন্য true করে আগে থেকেই আতশবাজি দেখতে পারেন (পরে false করে দেবেন)
+const TEST_FIREWORKS = false;
 
 /* ================= সেটিংস (দরকার হলে এখান থেকে বদলান) ================= */
 const MOBILE_BREAKPOINT = 768;
@@ -21,8 +25,8 @@ const SETTINGS = {
   },
 };
 const SNOW_REST_MS = 10000; // লেখা/বাটনের উপর তুষার কতক্ষণ থাকবে
-const SNOW_MELT_MS = 4000; // তারপর কতক্ষণে গলে মিলিয়ে যাবে
-const SCENE_Z = 9990; // চ্যাটবটের (9999) নিচে, তাই চ্যাট বক্স ঢাকা পড়ে না
+const SNOW_MELT_MS = 4000;  // তারপর কতক্ষণে গলে মিলিয়ে যাবে
+const SCENE_Z = 9990;       // চ্যাটবটের (9999) নিচে, তাই চ্যাট বক্স ঢাকা পড়ে না
 const SNOW_Z = 99990;
 
 // একই গাছ যেন প্রতিবার একই রকম আঁকা হয়
@@ -41,10 +45,54 @@ const makeCanvas = (w, h, dpr) => {
 };
 
 const TAU = Math.PI * 2;
+const pad = (n) => String(n).padStart(2, "0");
+
+/* ---------------- নিউ ইয়ার কাউন্টডাউন হেল্পার ---------------- */
+// প্রতি বছর নিজে থেকেই পরবর্তী বছর হিসাব করবে (২০২৬ -> ২০২৭, ২০২৭ -> ২০২৮...)
+function getNextYearState(now = new Date()) {
+  const year = now.getFullYear();
+  const month = now.getMonth(); // 0 = January
+  const date = now.getDate();
+
+  // ১–৩ জানুয়ারি পর্যন্ত বর্তমান নতুন বছরের শুভেচ্ছা ও আতশবাজি দেখাবে
+  if (month === 0 && date <= 3) {
+    return {
+      isNewYear: true,
+      targetYear: year,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+    };
+  }
+
+  const nextYear = year + 1;
+  const targetMs = new Date(nextYear, 0, 1, 0, 0, 0).getTime();
+  const diff = Math.max(0, targetMs - now.getTime());
+
+  if (diff === 0) {
+    return {
+      isNewYear: true,
+      targetYear: nextYear,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+    };
+  }
+
+  return {
+    isNewYear: false,
+    targetYear: nextYear,
+    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+    minutes: Math.floor((diff / (1000 * 60)) % 60),
+    seconds: Math.floor((diff / 1000) % 60),
+  };
+}
 
 /* ---------------- গাছ ---------------- */
-// সব মাপ T (গাছের উচ্চতা) এর অনুপাতে
-const halfWidthAt = (k) => 0.015 + 0.33 * Math.pow(k, 0.92); // k: 0 = চূড়া, 1 = গোড়া
+const halfWidthAt = (k) => 0.015 + 0.33 * Math.pow(k, 0.92);
 const treeY = (k, T) => T * (0.12 + 0.76 * k);
 
 function paintTree(g, cx, T) {
@@ -101,12 +149,11 @@ function paintTree(g, cx, T) {
     const w = halfWidthAt(k) * T;
     const count = 5 + Math.round(k * 9);
     for (let i = 0; i < count; i++) {
-      const f = (i / (count - 1)) * 2 - 1; // -1 থেকে 1
+      const f = (i / (count - 1)) * 2 - 1;
       const endX = cx + f * w * (0.9 + rand() * 0.18);
       const endY = y + (1 - Math.abs(f)) * T * 0.022 + rand() * T * 0.018;
       const startY = y - T * (0.075 + rand() * 0.02);
       needleBranch(cx + f * w * 0.12, startY, endX, endY, T * 0.012, tier < 6 ? 2 : 1);
-      // ডালের আগায় জমা তুষার
       if (rand() < 0.42) {
         g.strokeStyle = "rgba(240,249,255,0.85)";
         g.lineWidth = (2.2 + rand() * 1.8) * unit;
@@ -158,7 +205,6 @@ function paintTree(g, cx, T) {
   garland(0.93, 0.76, 7, "#cbd5e1");
 }
 
-// ঝুলন্ত সাজ: [ধরন, k, ডান-বাম (-1..1), রং]
 const ORNAMENTS = [
   ["ball", 0.2, -0.2, "#dc2626"], ["ball", 0.27, 0.55, "#eab308"],
   ["bell", 0.36, -0.62, "#f59e0b"], ["ball", 0.4, 0.1, "#2563eb"],
@@ -278,7 +324,6 @@ function drawBow(g, x, y, s, color) {
 }
 
 /* ---------------- গিফট বক্স ---------------- */
-// [বাম, তলা থেকে উপরে, চওড়া, উচ্চতা, বক্সের রং, গাঢ় রং, ফিতার রং, নকশা] (T এর অনুপাতে)
 const GIFTS_DESKTOP = [
   [0.1, 0, 0.19, 0.15, "#e11d48", "#881337", "#fcd34d", "dots"],
   [0.3, 0, 0.15, 0.12, "#f59e0b", "#92400e", "#be123c", "stripes"],
@@ -300,7 +345,6 @@ function paintGift(g, cx, floor, T, [left, up, wr, hr, color, dark, ribbon, patt
   const y = floor - up * T - h;
   const side = w * 0.14;
 
-  // ডান পাশের দিক (3D ভাব)
   g.fillStyle = dark;
   g.beginPath();
   g.moveTo(x + w, y);
@@ -339,7 +383,6 @@ function paintGift(g, cx, floor, T, [left, up, wr, hr, color, dark, ribbon, patt
   }
   g.restore();
 
-  // ঢাকনা
   g.fillStyle = color;
   g.fillRect(x - w * 0.03, y, w * 1.06, h * 0.2);
   g.fillStyle = "rgba(255,255,255,0.35)";
@@ -352,7 +395,6 @@ function paintGift(g, cx, floor, T, [left, up, wr, hr, color, dark, ribbon, patt
   g.fillStyle = "rgba(0,0,0,0.25)";
   g.fillRect(x, y + h * 0.2, w, h * 0.04);
 
-  // ফিতা ও বো
   g.fillStyle = ribbon;
   g.fillRect(x + w * 0.43, y, w * 0.14, h);
   g.fillRect(x, y + h * 0.52, w, h * 0.13);
@@ -389,7 +431,6 @@ function makeFlakeSprites(dpr) {
   g.fillStyle = glow;
   g.fillRect(0, 0, 32, 32);
 
-  // ছয় বাহুর আসল স্ফটিক
   const [crystal, c] = makeCanvas(48, 48, dpr);
   c.translate(24, 24);
   c.lineCap = "round";
@@ -418,30 +459,68 @@ function makeFlakeSprites(dpr) {
 export default function ChristmasEffects() {
   const snowRef = useRef(null);
   const sceneRef = useRef(null);
+  const [nyState, setNyState] = useState(null);
 
+  // নিউ ইয়ার কাউন্টডাউন টাইমার (প্রতি সেকেন্ডে আপডেট হবে)
   useEffect(() => {
-    // দুটোই বন্ধ থাকলে কিছুই রান হবে না
-    if (!SHOW_TREE && !SHOW_SNOW) return;
+    if (!SHOW_NEW_YEAR) return;
 
-    const snowCanvas = SHOW_SNOW ? snowRef.current : null;
+    const update = () => setNyState(getNextYearState());
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // তুষারপাত, ক্রিসমাস ট্রি এবং রাত ১২টার পরের আতশবাজি
+  useEffect(() => {
+    if (!SHOW_TREE && !SHOW_SNOW && !SHOW_NEW_YEAR) return;
+
+    const needOverlayCanvas = SHOW_SNOW || SHOW_NEW_YEAR;
+    const snowCanvas = needOverlayCanvas ? snowRef.current : null;
     const sceneCanvas = SHOW_TREE ? sceneRef.current : null;
     const snow = snowCanvas ? snowCanvas.getContext("2d") : null;
     const scene = sceneCanvas ? sceneCanvas.getContext("2d") : null;
 
-    if ((SHOW_SNOW && !snow) || (SHOW_TREE && !scene)) return;
+    if ((needOverlayCanvas && !snow) || (SHOW_TREE && !scene)) return;
 
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let width = 0;
     let height = 0;
     let dpr = 1;
     let config = SETTINGS.desktop;
-    let art = null; // আগে থেকে আঁকা গাছ ও গিফট
+    let art = null;
     let sprites = null;
     let flakes = [];
     let lights = [];
 
+    // আতশবাজির পার্টিকেল
+    const fwColors = ["#fde047", "#f59e0b", "#fb7185", "#60a5fa", "#4ade80", "#c084fc", "#ffffff"];
+    let sparks = [];
+    let lastBurst = 0;
+
+    const spawnFirework = () => {
+      const x = width * (0.12 + Math.random() * 0.76);
+      const y = height * (0.12 + Math.random() * 0.42);
+      const color = fwColors[Math.floor(Math.random() * fwColors.length)];
+      const count = 34 + Math.floor(Math.random() * 20);
+      for (let i = 0; i < count; i++) {
+        const angle = (TAU * i) / count + (Math.random() - 0.5) * 0.14;
+        const speed = 70 + Math.random() * 165;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          decay: 0.45 + Math.random() * 0.45,
+          size: 1.8 + Math.random() * 2.2,
+          color,
+        });
+      }
+    };
+
     const createFlake = (anywhere = false) => {
-      const depth = Math.random(); // 0 = দূরে, 1 = কাছে
+      const depth = Math.random();
       const crystal = depth > 0.88;
       const size = crystal ? 10 + Math.random() * 8 : 2 + depth * depth * 5;
       return {
@@ -450,14 +529,14 @@ export default function ChristmasEffects() {
         depth,
         crystal,
         size,
-        speed: 22 + depth * 55 + Math.random() * 14, // px প্রতি সেকেন্ডে
+        speed: 22 + depth * 55 + Math.random() * 14,
         sway: 8 + Math.random() * 22,
         phase: Math.random() * TAU,
         swayRate: 0.5 + Math.random() * 1.1,
         angle: Math.random() * TAU,
         spin: (Math.random() - 0.5) * 1.2,
         opacity: 0.35 + depth * 0.6,
-        ledge: null, // কোথায় জমেছে
+        ledge: null,
         offset: 0,
         restedAt: 0,
       };
@@ -472,11 +551,13 @@ export default function ChristmasEffects() {
 
       sprites = makeFlakeSprites(dpr);
 
-      if (SHOW_SNOW && snowCanvas && snow) {
+      if (needOverlayCanvas && snowCanvas && snow) {
         snowCanvas.width = width * dpr;
         snowCanvas.height = height * dpr;
         snow.setTransform(dpr, 0, 0, dpr, 0, 0);
-        flakes = Array.from({ length: config.flakes }, () => createFlake(true));
+        if (SHOW_SNOW) {
+          flakes = Array.from({ length: config.flakes }, () => createFlake(true));
+        }
       }
 
       if (SHOW_TREE && sceneCanvas && scene) {
@@ -498,7 +579,6 @@ export default function ChristmasEffects() {
         paintTree(treeCtx, cx, T);
         const [front, frontCtx] = makeCanvas(sceneW, sceneH, dpr);
         paintGround(frontCtx, cx, floor, T, sceneW);
-        // তালিকার ক্রমেই আঁকা হয়, তাই উপরের বক্সগুলো নিচের বক্সের উপর বসে
         gifts.forEach((gift) => paintGift(frontCtx, cx, floor, T, gift));
         art = { tree, front, cx, T, sceneW, sceneH, floor, gifts };
 
@@ -524,7 +604,6 @@ export default function ChristmasEffects() {
       const next = new Map();
       document.querySelectorAll("h1, h2, h3, button, .bd-snow-ledge").forEach((el) => {
         let rect = el.getBoundingClientRect();
-        // শিরোনামের ক্ষেত্রে পুরো লাইন নয়, শুধু লেখা যতটুকু ততটুকুতে তুষার জমবে
         const heading = /^H[1-3]$/.test(el.tagName);
         if (heading) {
           const range = document.createRange();
@@ -554,7 +633,6 @@ export default function ChristmasEffects() {
     const handleResize = () => {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
-        // মোবাইলে ঠিকানা-বার ওঠানামায় যেন বারবার নতুন করে না আঁকে
         if (window.innerWidth === width && Math.abs(window.innerHeight - height) < 120) return;
         build();
         updateLedges();
@@ -571,8 +649,6 @@ export default function ChristmasEffects() {
 
     const drawSnow = (now, dt, t) => {
       if (!snow || !sprites) return;
-      snow.clearRect(0, 0, width, height);
-      // মাঝে মাঝে হালকা দমকা হাওয়া
       const wind = Math.sin(t * 0.17) * 14 + Math.sin(t * 0.53 + 2) * 7;
 
       for (const f of flakes) {
@@ -599,7 +675,6 @@ export default function ChristmasEffects() {
           f.x += (wind * (0.3 + f.depth) + Math.cos(f.phase) * f.sway) * dt;
           f.y += f.speed * dt;
 
-          // কাছের কিছু কণা লেখা বা বাটনের উপর জমে
           if (f.depth > 0.4 && !f.crystal) {
             for (const [el, ledge] of ledges) {
               if (before < ledge.top && f.y >= ledge.top && f.x >= ledge.left && f.x <= ledge.right) {
@@ -618,7 +693,6 @@ export default function ChristmasEffects() {
         const size = f.size * (1 - melt * 0.6);
         snow.globalAlpha = f.opacity * (1 - melt);
         if (f.ledge) {
-          // জমা তুষার একটু চ্যাপ্টা; গলার সময় আরও ছড়িয়ে পড়ে
           const r = Math.min(size, 4);
           snow.drawImage(
             sprites.soft,
@@ -640,12 +714,45 @@ export default function ChristmasEffects() {
       snow.globalAlpha = 1;
     };
 
+    const drawFireworks = (now, dt) => {
+      if (!snow || calm) return;
+      const shouldBurst = TEST_FIREWORKS || getNextYearState().isNewYear;
+
+      if (shouldBurst && now - lastBurst > 750) {
+        spawnFirework();
+        if (Math.random() > 0.55) spawnFirework();
+        lastBurst = now;
+      }
+
+      if (sparks.length === 0) return;
+
+      snow.save();
+      snow.globalCompositeOperation = "lighter";
+      const nextSparks = [];
+      for (const s of sparks) {
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vx *= 0.985;
+        s.vy = s.vy * 0.985 + 95 * dt; // হালকা গ্র্যাভিটি
+        s.life -= s.decay * dt;
+        if (s.life <= 0) continue;
+
+        snow.globalAlpha = s.life;
+        snow.fillStyle = s.color;
+        snow.beginPath();
+        snow.arc(s.x, s.y, s.size * s.life, 0, TAU);
+        snow.fill();
+        nextSparks.push(s);
+      }
+      sparks = nextSparks;
+      snow.restore();
+    };
+
     const drawScene = (t) => {
       if (!scene || !art || !sprites) return;
       const { tree, front, cx, T, sceneW, sceneH, floor, gifts } = art;
       scene.clearRect(0, 0, sceneW, sceneH);
 
-      // গাছ, আলো ও সাজ একসাথে বাতাসে হালকা দোলে
       scene.save();
       scene.translate(cx, floor);
       scene.rotate(calm ? 0 : Math.sin(t * 0.9) * 0.008 + Math.sin(t * 2.1) * 0.003);
@@ -674,7 +781,6 @@ export default function ChristmasEffects() {
         drawOrnament(scene, type, cx + side * halfWidthAt(k) * T * 0.82, treeY(k, T), T * 0.026, color, swing);
       });
 
-      // চূড়ার তারা
       const sy = T * 0.095;
       const pulse = calm ? 0.5 : 0.5 + 0.5 * Math.sin(t * 2.2);
       const halo = scene.createRadialGradient(cx, sy, 0, cx, sy, T * 0.092);
@@ -701,7 +807,6 @@ export default function ChristmasEffects() {
 
       scene.drawImage(front, 0, 0, sceneW, sceneH);
 
-      // গিফটের ফিতায় পালা করে ঝিলিক
       if (!calm) {
         const [left, up, w, h] = gifts[Math.floor(t / 1.6) % gifts.length];
         const glint = Math.sin(((t % 1.6) / 1.6) * Math.PI);
@@ -718,7 +823,11 @@ export default function ChristmasEffects() {
     const render = (now) => {
       const dt = Math.min(now - last, 50) / 1000;
       last = now;
-      if (SHOW_SNOW) drawSnow(now, dt, now / 1000);
+      if (needOverlayCanvas && snow) {
+        snow.clearRect(0, 0, width, height);
+        if (SHOW_SNOW) drawSnow(now, dt, now / 1000);
+        if (SHOW_NEW_YEAR) drawFireworks(now, dt);
+      }
       if (SHOW_TREE) drawScene(now / 1000);
       rafId = requestAnimationFrame(render);
     };
@@ -736,7 +845,7 @@ export default function ChristmasEffects() {
     };
   }, []);
 
-  if (!SHOW_TREE && !SHOW_SNOW) return null;
+  if (!SHOW_TREE && !SHOW_SNOW && !SHOW_NEW_YEAR) return null;
 
   return (
     <>
@@ -756,8 +865,9 @@ export default function ChristmasEffects() {
           }}
         />
       )}
-      {/* তুষারপাত */}
-      {SHOW_SNOW && (
+
+      {/* তুষারপাত ও রাত ১২টার আতশবাজি */}
+      {(SHOW_SNOW || SHOW_NEW_YEAR) && (
         <canvas
           ref={snowRef}
           aria-hidden="true"
@@ -770,6 +880,56 @@ export default function ChristmasEffects() {
             zIndex: SNOW_Z,
           }}
         />
+      )}
+
+      {/* নিউ ইয়ার কাউন্টডাউন কার্ড: বাম নিচের কোণা (ট্রি বন্ধ থাকলে পরিষ্কার দেখাবে) */}
+      {SHOW_NEW_YEAR && nyState && (
+        <div
+          className="bd-snow-ledge fixed bottom-4 left-4 select-none rounded-2xl border border-amber-400/35 bg-[#0B0B10]/85 px-4 py-3 text-white shadow-[0_12px_35px_rgba(0,0,0,0.55)] backdrop-blur-xl sm:bottom-5 sm:left-5"
+          style={{ zIndex: SCENE_Z + 1 }}
+          aria-live="polite"
+        >
+          <div className="pointer-events-none absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-amber-400/80 to-transparent" />
+
+          {nyState.isNewYear ? (
+            <div className="flex items-center gap-2 py-1">
+              <span className="text-lg">🎉</span>
+              <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-500 bg-clip-text text-sm font-black tracking-wide text-transparent">
+                Happy New Year {nyState.targetYear}!
+              </span>
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <p className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300/90">
+                New Year {nyState.targetYear} In
+              </p>
+              <div className="flex items-center gap-2 text-center font-mono">
+                {[
+                  { label: "D", value: pad(nyState.days) },
+                  { label: "H", value: pad(nyState.hours) },
+                  { label: "M", value: pad(nyState.minutes) },
+                  { label: "S", value: pad(nyState.seconds) },
+                ].map((unit, idx) => (
+                  <React.Fragment key={unit.label}>
+                    <div className="min-w-[38px] rounded-lg border border-amber-500/25 bg-black/50 px-1.5 py-1">
+                      <div className="text-base font-black leading-none text-amber-300">
+                        {unit.value}
+                      </div>
+                      <div className="mt-0.5 text-[9px] font-semibold text-zinc-400">
+                        {unit.label}
+                      </div>
+                    </div>
+                    {idx < 3 && (
+                      <span className="-mx-1 text-xs font-bold text-amber-500/60">
+                        :
+                      </span>
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       )}
     </>
   );
