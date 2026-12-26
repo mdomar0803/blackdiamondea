@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 
 /* ================= চালু/বন্ধ সুইচ (এখান থেকেই true / false করুন) ================= */
-const SHOW_TREE = false;      // ক্রিসমাস ট্রি ও গিফট: চালু করতে true, বন্ধ করতে false
+const SHOW_TREE = true;      // ক্রিসমাস ট্রি ও গিফট: চালু করতে true, বন্ধ করতে false
 const SHOW_SNOW = true;       // তুষারপাত (বরফ): চালু করতে true, বন্ধ করতে false
 const SHOW_NEW_YEAR = true;   // 3D ফ্লিপ নিউ ইয়ার কাউন্টডাউন + আতশবাজি: চালু করতে true, বন্ধ করতে false
 
