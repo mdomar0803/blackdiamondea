@@ -3,12 +3,25 @@
 import React, { useEffect, useRef, useState } from "react";
 
 /* ================= চালু/বন্ধ সুইচ (এখান থেকেই true / false করুন) ================= */
-const SHOW_TREE = true;      // ক্রিসমাস ট্রি ও গিফট: চালু করতে true, বন্ধ করতে false
+const SHOW_TREE = false;      // ক্রিসমাস ট্রি ও গিফট: চালু করতে true, বন্ধ করতে false
 const SHOW_SNOW = true;       // তুষারপাত (বরফ): চালু করতে true, বন্ধ করতে false
-const SHOW_NEW_YEAR = true;   // 3D ফ্লিপ নিউ ইয়ার কাউন্টডাউন + আতশবাজি: চালু করতে true, বন্ধ করতে false
+const SHOW_NEW_YEAR = true;   // নিউ ইয়ার সাজ (3D ক্যালেন্ডার, আলোর মালা, কনফেটি, আতশবাজি): চালু করতে true, বন্ধ করতে false
 
-// চাইলে টেস্ট করার জন্য true করে আগে থেকেই আতশবাজি দেখতে পারেন (পরে false করে দেবেন)
-const TEST_FIREWORKS = false;
+// টেস্ট করার জন্য (দেখা শেষ হলে আগের মতো করে দেবেন)
+const TEST_MIDNIGHT = false;  // true করলে রাত ১২টার পরের দৃশ্য এখনই দেখা যাবে
+const TEST_YEAR = 0;          // যেমন 2028 লিখলে 2028-এর রং ও সাজ দেখা যাবে, স্বাভাবিক অবস্থায় 0
+
+/* ================= প্রতি বছরের থিম (সাল দেখে নিজে নিজে বদলায়) =================
+   main/dark = ক্যালেন্ডারের রং, glow = আভা, lights = মালা/কনফেটি/আতশবাজির রং */
+const YEAR_THEMES = [
+  { main: "#1d4ed8", dark: "#0b1f66", glow: "#60a5fa", lights: ["#fde047", "#60a5fa", "#ffffff", "#f59e0b"] }, // নীল-সোনালি (2027)
+  { main: "#be123c", dark: "#5f0820", glow: "#fb7185", lights: ["#fde047", "#fb7185", "#ffffff", "#f97316"] }, // লাল-সোনালি (2028)
+  { main: "#047857", dark: "#022c22", glow: "#34d399", lights: ["#fde047", "#34d399", "#ffffff", "#22d3ee"] }, // পান্না সবুজ (2029)
+  { main: "#7e22ce", dark: "#2e0a4f", glow: "#c084fc", lights: ["#f0abfc", "#a78bfa", "#ffffff", "#fde047"] }, // রাজকীয় বেগুনি (2030)
+  { main: "#0e7490", dark: "#083344", glow: "#22d3ee", lights: ["#67e8f9", "#fde047", "#ffffff", "#f472b6"] }, // বরফ-ফিরোজা (2031)
+  { main: "#c2410c", dark: "#561a05", glow: "#fb923c", lights: ["#fde047", "#fb923c", "#ffffff", "#f43f5e"] }, // কমলা আগুন (2032)
+];
+const themeFor = (year) => YEAR_THEMES[(((year - 2027) % YEAR_THEMES.length) + YEAR_THEMES.length) % YEAR_THEMES.length];
 
 /* ================= সেটিংস (দরকার হলে এখান থেকে বদলান) ================= */
 const MOBILE_BREAKPOINT = 768;
@@ -48,6 +61,17 @@ const pad = (n) => String(n).padStart(2, "0");
 
 /* ---------------- নিউ ইয়ার কাউন্টডাউন হেল্পার ---------------- */
 function getNextYearState(now = new Date()) {
+  if (TEST_YEAR || TEST_MIDNIGHT) {
+    const real = realYearState(now);
+    const targetYear = TEST_YEAR || real.targetYear;
+    return TEST_MIDNIGHT
+      ? { isNewYear: true, targetYear, days: 0, hours: 0, minutes: 0, seconds: 0 }
+      : { ...real, targetYear };
+  }
+  return realYearState(now);
+}
+
+function realYearState(now) {
   const year = now.getFullYear();
   const month = now.getMonth();
   const date = now.getDate();
@@ -88,67 +112,170 @@ function getNextYearState(now = new Date()) {
   };
 }
 
-/* ---------------- 3D সাদা স্টোন ফ্লিপ-কার্ড কম্পোনেন্ট ---------------- */
-function FlipUnit({ value, label }) {
-  const [prev, setPrev] = useState(value);
-  const [curr, setCurr] = useState(value);
-  const [flipping, setFlipping] = useState(false);
+/* ---------------- বরফের টুপি (ঝুরি সহ) ---------------- */
+function SnowCap() {
+  return (
+    <svg className="ny-cap" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="nyCapFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.55" stopColor="#f1f8ff" />
+          <stop offset="1" stopColor="#bfdbf7" />
+        </linearGradient>
+      </defs>
+      <path
+        fill="url(#nyCapFill)"
+        d="M2 22 C2 10 16 12 24 8 C36 0 52 4 62 7 C76 1 96 0 110 6 C124 2 142 1 152 8 C168 3 198 8 198 22
+           C196 28 190 26 187 26 L184 38 L181 26 C174 23 168 31 160 28 L156 45 L151 28 C142 24 134 30 126 27
+           L123 36 L119 27 C108 22 98 33 86 27 L82 43 L77 27 C68 24 60 31 52 27 L49 35 L45 27 C36 23 28 32 20 27
+           L17 40 L13 26 C9 25 3 28 2 22 Z"
+      />
+    </svg>
+  );
+}
+
+/* ---------------- বরফে ঢাকা 3D সাল ---------------- */
+function SnowYear({ year }) {
+  const textProps = { x: 100, y: 62, textAnchor: "middle", className: "ny-year-text" };
+  return (
+    <svg className="ny-year bd-snow-ledge" viewBox="0 0 200 76" aria-hidden="true">
+      <defs>
+        <linearGradient id="nyGold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.2" stopColor="#fff7c2" />
+          <stop offset="0.55" stopColor="#fbbf24" />
+          <stop offset="1" stopColor="#b45309" />
+        </linearGradient>
+        <clipPath id="nyFrost">
+          <path d="M0 0 H200 V23 Q190 30 180 23 T160 25 T140 22 T120 27 T100 22 T80 26 T60 21 T40 28 T20 22 T0 26 Z" />
+        </clipPath>
+      </defs>
+      {SHOW_SNOW ? null : <title>{year}</title>}
+      {[6, 5, 4, 3, 2, 1].map((d) => (
+        <text key={d} {...textProps} x={100 + d * 0.7} y={62 + d} fill="#6b3408">
+          {year}
+        </text>
+      ))}
+      <text {...textProps} fill="url(#nyGold)" stroke="#fff3b0" strokeWidth="0.8">
+        {year}
+      </text>
+      {SHOW_SNOW && (
+        <text {...textProps} fill="#ffffff" stroke="#e0f2fe" strokeWidth="3.5" strokeLinejoin="round" clipPath="url(#nyFrost)">
+          {year}
+        </text>
+      )}
+    </svg>
+  );
+}
+
+/* ---------------- ক্যালেন্ডারের এক একটা পাতা ---------------- */
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+function pageContent(kind, state, today) {
+  if (state.isNewYear) {
+    return kind === 1
+      ? { head: `Welcome ${state.targetYear}`, big: "🎉", foot: "Best wishes to you" }
+      : { head: `January ${state.targetYear}`, big: "Happy", foot: "New Year!", word: true };
+  }
+  if (kind === 1) {
+    return { head: "Countdown", big: state.days, foot: state.days === 1 ? "day to go" : "days to go" };
+  }
+  if (kind === 2) {
+    return { head: `January ${state.targetYear}`, big: 1, foot: "New Year's Day" };
+  }
+  return {
+    head: `${MONTHS[today.getMonth()]} ${today.getFullYear()}`,
+    big: today.getDate(),
+    foot: WEEKDAYS[today.getDay()],
+  };
+}
+
+function Page({ data }) {
+  return (
+    <>
+      <div className="ny-head">{data.head}</div>
+      <div className="ny-body">
+        <span className={data.word ? "ny-big ny-word" : "ny-big"}>{data.big}</span>
+        <span className="ny-foot">{data.foot}</span>
+      </div>
+    </>
+  );
+}
+
+/* ---------------- 3D ডেস্ক ক্যালেন্ডার ---------------- */
+function Calendar3D({ state }) {
+  // turn.n = কত নম্বর পাতা চলছে
+  const [turn, setTurn] = useState(0);
+  const [closed, setClosed] = useState(false);
+  const count = state.isNewYear ? 2 : 3;
 
   useEffect(() => {
-    if (value === curr) return;
-    setPrev(curr);
-    setCurr(value);
-    setFlipping(true);
-    const timer = setTimeout(() => setFlipping(false), 620);
-    return () => clearTimeout(timer);
-  }, [value, curr]);
+    const timer = window.setInterval(() => setTurn((n) => n + 1), 5000);
+    return () => window.clearInterval(timer);
+  }, []);
 
-  const cardBase =
-    "relative flex h-[54px] w-[52px] sm:h-[68px] sm:w-[66px] items-center justify-center rounded-xl";
+  const today = new Date();
+  const current = pageContent(turn % count, state, today);
+  const previous = turn > 0 ? pageContent((turn - 1) % count, state, today) : null;
+  const theme = themeFor(state.targetYear);
 
   return (
-    <div className="flex flex-col items-center gap-1.5">
-      {/* 3D সাদা স্টোন বক্স (তুষার জমার জন্য bd-snow-ledge) */}
-      <div
-        className="bd-snow-ledge bd-flip-card relative rounded-xl"
-        style={{ perspective: "650px" }}
-      >
-        <div
-          className={`${cardBase} bg-gradient-to-b from-white via-[#f3f5f8] to-[#dde3eb] border border-white/90 shadow-[0_10px_22px_rgba(0,0,0,0.45),0_3px_0_#b8c2d0,0_5px_0_#94a3b8,inset_0_2px_2px_rgba(255,255,255,0.95)]`}
-        >
-          {/* ওপরের স্থির অর্ধেক (নতুন সংখ্যা) */}
-          <div className="bd-flip-half bd-flip-top">
-            <span>{curr}</span>
+    <div
+      className={`ny-dock ${SHOW_TREE ? "ny-right" : "ny-left"}`}
+      style={{ "--ny-main": theme.main, "--ny-dark": theme.dark, "--ny-glow": theme.glow }}
+    >
+      {closed ? (
+        <button type="button" className="ny-mini" onClick={() => setClosed(false)} aria-label="Show New Year calendar">
+          🎆 {state.targetYear}
+        </button>
+      ) : (
+        <div className="ny-wrap">
+          <button type="button" className="ny-close" onClick={() => setClosed(true)} aria-label="Hide New Year calendar">
+            ×
+          </button>
+          <SnowYear year={state.targetYear} />
+          <div className="ny-stage">
+            <div className="ny-calendar">
+              <div className="ny-layer ny-layer-3" />
+              <div className="ny-layer ny-layer-2" />
+              <div className="ny-layer ny-layer-1" />
+
+              <div className="ny-page bd-snow-ledge">
+                <Page data={current} />
+              </div>
+
+              {/* যে পাতাটা উল্টে যাচ্ছে */}
+              {previous && (
+                <div key={turn} className="ny-page ny-leaf" aria-hidden="true">
+                  <Page data={previous} />
+                </div>
+              )}
+
+              <span className="ny-ring ny-ring-l" />
+              <span className="ny-ring ny-ring-r" />
+              {SHOW_SNOW && <SnowCap />}
+            </div>
           </div>
 
-          {/* নিচের স্থির অর্ধেক (আগের সংখ্যা ফ্লিপ করার সময়) */}
-          <div className="bd-flip-half bd-flip-bottom">
-            <span>{flipping ? prev : curr}</span>
-          </div>
-
-          {/* ফ্লিপ হওয়া ওপরের পাতা (উল্টে নিচে পড়ে) */}
-          {flipping && (
-            <div key={`top-${curr}-${prev}`} className="bd-flip-leaf bd-flip-leaf-top">
-              <span>{prev}</span>
+          {state.isNewYear ? (
+            <div className="ny-banner">✨ Happy New Year {state.targetYear}! ✨</div>
+          ) : (
+            <div className="ny-timer" role="timer" aria-label={`Time left until ${state.targetYear}`}>
+              {[
+                [state.days, "Days"],
+                [state.hours, "Hrs"],
+                [state.minutes, "Min"],
+                [state.seconds, "Sec"],
+              ].map(([value, label]) => (
+                <div key={label} className="ny-unit">
+                  <b>{pad(value)}</b>
+                  <small>{label}</small>
+                </div>
+              ))}
             </div>
           )}
-
-          {/* ফ্লিপ হওয়া নিচের পাতা (নতুন সংখ্যা হয়ে বসে) */}
-          {flipping && (
-            <div key={`bot-${curr}-${prev}`} className="bd-flip-leaf bd-flip-leaf-bottom">
-              <span>{curr}</span>
-            </div>
-          )}
-
-          {/* মাঝখানের বাস্তবসম্মত ফ্লিপ ভাঁজ / শ্যাডো লাইন */}
-          <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 h-[1.5px] -translate-y-1/2 bg-black/20 shadow-[0_1px_1px_rgba(255,255,255,0.85)]" />
         </div>
-      </div>
-
-      {/* নিচের লেবেল */}
-      <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.16em] text-amber-300/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
-        {label}
-      </span>
+      )}
     </div>
   );
 }
@@ -549,18 +676,27 @@ export default function ChristmasEffects() {
     let flakes = [];
     let lights = [];
 
-    const fwColors = ["#fde047", "#f59e0b", "#fb7185", "#60a5fa", "#4ade80", "#c084fc", "#ffffff"];
     let sparks = [];
-    let lastBurst = 0;
+    let rockets = [];
+    let confetti = [];
+    let nextBurst = 0;
 
-    const spawnFirework = () => {
-      const x = width * (0.12 + Math.random() * 0.76);
-      const y = height * (0.12 + Math.random() * 0.42);
-      const color = fwColors[Math.floor(Math.random() * fwColors.length)];
-      const count = 34 + Math.floor(Math.random() * 20);
+    const createConfetti = (anywhere) => ({
+      x: Math.random() * width,
+      y: anywhere ? Math.random() * height : -15,
+      w: 4 + Math.random() * 4,
+      h: 7 + Math.random() * 6,
+      speed: 28 + Math.random() * 40,
+      phase: Math.random() * TAU,
+      flip: 2 + Math.random() * 4,
+      color: Math.floor(Math.random() * 4),
+    });
+
+    const explode = (x, y, color, big) => {
+      const count = (big ? 40 : 24) + Math.floor(Math.random() * 16);
       for (let i = 0; i < count; i++) {
         const angle = (TAU * i) / count + (Math.random() - 0.5) * 0.14;
-        const speed = 70 + Math.random() * 165;
+        const speed = (big ? 70 : 45) + Math.random() * (big ? 165 : 95);
         sparks.push({
           x,
           y,
@@ -572,6 +708,21 @@ export default function ChristmasEffects() {
           color,
         });
       }
+    };
+
+    // নিচ থেকে রকেট উঠে ওপরে গিয়ে ফাটে
+    const launchRocket = (big) => {
+      const colors = themeFor(getNextYearState().targetYear).lights;
+      const x = width * (0.1 + Math.random() * 0.8);
+      const top = height * (0.12 + Math.random() * 0.3);
+      rockets.push({
+        x,
+        y: height,
+        top,
+        vy: -(height - top) / 0.9,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        big,
+      });
     };
 
     const createFlake = (anywhere = false) => {
@@ -605,6 +756,7 @@ export default function ChristmasEffects() {
       config = mobile ? SETTINGS.mobile : SETTINGS.desktop;
 
       sprites = makeFlakeSprites(dpr);
+      confetti = SHOW_NEW_YEAR && !calm ? Array.from({ length: mobile ? 16 : 36 }, () => createConfetti(true)) : [];
 
       if (needOverlayCanvas && snowCanvas && snow) {
         snowCanvas.width = width * dpr;
@@ -768,20 +920,82 @@ export default function ChristmasEffects() {
       snow.globalAlpha = 1;
     };
 
-    const drawFireworks = (now, dt) => {
-      if (!snow || calm) return;
-      const shouldBurst = TEST_FIREWORKS || getNextYearState().isNewYear;
+    // ওপরের ঝুলন্ত আলোর মালা
+    const drawGarland = (t, colors) => {
+      if (!snow) return;
+      const span = width < MOBILE_BREAKPOINT ? 130 : 240;
+      const loops = Math.max(2, Math.round(width / span));
+      const loopW = width / loops;
+      snow.save();
+      for (let i = 0; i < loops; i++) {
+        const x0 = i * loopW;
+        snow.globalAlpha = 0.75;
+        snow.strokeStyle = "#64748b";
+        snow.lineWidth = 1.4;
+        snow.beginPath();
+        snow.moveTo(x0, 2);
+        snow.quadraticCurveTo(x0 + loopW / 2, 34, x0 + loopW, 2);
+        snow.stroke();
+        for (let j = 1; j < 6; j++) {
+          const p = j / 6;
+          const x = x0 + loopW * p;
+          const y = 2 + 2 * (1 - p) * p * 32 + 6;
+          const color = colors[(i * 5 + j) % colors.length];
+          const on = calm ? 0.9 : 0.4 + 0.6 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.4 + i * 1.7 + j * 2.1), 2);
+          snow.fillStyle = color;
+          snow.globalAlpha = on * 0.28;
+          snow.beginPath();
+          snow.arc(x, y, 10, 0, TAU);
+          snow.fill();
+          snow.globalAlpha = 0.45 + on * 0.55;
+          snow.beginPath();
+          snow.ellipse(x, y, 3.2, 5, 0, 0, TAU);
+          snow.fill();
+        }
+      }
+      snow.restore();
+    };
 
-      if (shouldBurst && now - lastBurst > 750) {
-        spawnFirework();
-        if (Math.random() > 0.55) spawnFirework();
-        lastBurst = now;
+    const drawConfetti = (dt, t, colors) => {
+      if (!snow) return;
+      snow.save();
+      snow.globalAlpha = 0.85;
+      for (const c of confetti) {
+        c.y += c.speed * dt;
+        c.x += Math.sin(t * 1.3 + c.phase) * 18 * dt;
+        if (c.y > height + 15) Object.assign(c, createConfetti(false));
+        const turnW = c.w * Math.abs(Math.cos(t * c.flip + c.phase));
+        snow.fillStyle = colors[c.color % colors.length];
+        snow.fillRect(c.x - turnW / 2, c.y, turnW + 0.5, c.h);
+      }
+      snow.restore();
+    };
+
+    const drawFireworks = (now, dt, isNewYear) => {
+      if (!snow || calm) return;
+
+      // রাত ১২টার পর ঘন ঘন বড় আতশবাজি, তার আগে মাঝে মাঝে ছোট
+      if (now > nextBurst) {
+        launchRocket(isNewYear);
+        if (isNewYear && Math.random() > 0.5) launchRocket(true);
+        nextBurst = now + (isNewYear ? 650 : 3500 + Math.random() * 3000);
       }
 
-      if (sparks.length === 0) return;
-
       snow.save();
-      snow.globalCompositeOperation = "lighter";
+      snow.globalCompositeOperation = "source-over";
+
+      rockets = rockets.filter((r) => {
+        r.y += r.vy * dt;
+        if (r.y <= r.top) {
+          explode(r.x, r.y, r.color, r.big);
+          return false;
+        }
+        snow.globalAlpha = 0.9;
+        snow.fillStyle = r.color;
+        snow.fillRect(r.x - 1.2, r.y, 2.4, 14);
+        return true;
+      });
+
       const nextSparks = [];
       for (const s of sparks) {
         s.x += s.vx * dt;
@@ -880,7 +1094,13 @@ export default function ChristmasEffects() {
       if (needOverlayCanvas && snow) {
         snow.clearRect(0, 0, width, height);
         if (SHOW_SNOW) drawSnow(now, dt, now / 1000);
-        if (SHOW_NEW_YEAR) drawFireworks(now, dt);
+        if (SHOW_NEW_YEAR) {
+          const ny = getNextYearState();
+          const colors = themeFor(ny.targetYear).lights;
+          drawGarland(now / 1000, colors);
+          drawConfetti(dt, now / 1000, colors);
+          drawFireworks(now, dt, ny.isNewYear);
+        }
       }
       if (SHOW_TREE) drawScene(now / 1000);
       rafId = requestAnimationFrame(render);
@@ -903,87 +1123,197 @@ export default function ChristmasEffects() {
 
   return (
     <>
-      {/* 3D ফ্লিপ-ক্লক অ্যানিমেশন স্টাইল */}
+      {/* 3D ক্যালেন্ডারের স্টাইল */}
       <style jsx global>{`
-        .bd-flip-half,
-        .bd-flip-leaf {
-          position: absolute;
-          left: 0;
-          width: 100%;
-          height: 50%;
-          overflow: hidden;
+        .ny-dock {
+          position: fixed;
+          bottom: 16px;
+          z-index: ${SCENE_Z + 2};
+          user-select: none;
+        }
+        .ny-left { left: 16px; }
+        .ny-right { right: 16px; }
+        .ny-wrap {
+          position: relative;
+          width: 210px;
           display: flex;
-          justify-content: center;
-          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-          font-weight: 900;
-          font-size: 1.7rem;
-          color: #111827;
-          letter-spacing: -0.03em;
+          flex-direction: column;
+          align-items: center;
+          gap: 10px;
+        }
+        .ny-year {
+          width: 100%;
+          overflow: visible;
+          filter: drop-shadow(0 0 10px var(--ny-glow)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+        }
+        .ny-year-text {
+          font: 900 62px/1 "Arial Black", Impact, system-ui, sans-serif;
+          letter-spacing: 1px;
+        }
+        .ny-stage {
+          width: 172px;
+          height: 168px;
+          perspective: 700px;
+        }
+        .ny-calendar {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          transform-style: preserve-3d;
+          animation: nyFloat 6s ease-in-out infinite;
+        }
+        .ny-right .ny-calendar { animation-name: nyFloatRight; }
+        .ny-layer,
+        .ny-page {
+          position: absolute;
+          inset: 0;
+          border-radius: 14px;
+        }
+        .ny-layer-1 { background: #e2e8f0; transform: translate3d(3px, 4px, -6px); }
+        .ny-layer-2 { background: #cbd5e1; transform: translate3d(6px, 8px, -12px); }
+        .ny-layer-3 {
+          background: var(--ny-dark);
+          transform: translate3d(9px, 12px, -18px);
+          box-shadow: 0 18px 34px rgba(0, 0, 0, 0.55);
+        }
+        .ny-page {
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+          background: linear-gradient(180deg, #ffffff, #e8eef7);
+          box-shadow: 0 0 18px -2px var(--ny-glow);
+        }
+        .ny-leaf {
+          transform-origin: 50% 0;
           backface-visibility: hidden;
+          pointer-events: none;
+          animation: nyTear 1.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
         }
-        @media (min-width: 640px) {
-          .bd-flip-half,
-          .bd-flip-leaf {
-            font-size: 2.25rem;
-          }
+        .ny-head {
+          padding: 27px 6px 8px;
+          background: linear-gradient(180deg, var(--ny-main), var(--ny-dark));
+          color: #fff;
+          font: 800 11px/1.2 system-ui, sans-serif;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          text-align: center;
         }
-        .bd-flip-half span,
-        .bd-flip-leaf span {
-          display: block;
+        .ny-body {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+        }
+        .ny-big {
+          font: 900 66px/1 system-ui, sans-serif;
+          color: var(--ny-dark);
+          text-shadow: 0 1px 0 #cbd5e1, 0 2px 0 #b8c4d4, 0 3px 0 #a5b4c8, 0 6px 8px rgba(15, 23, 42, 0.3);
+        }
+        .ny-word { font-size: 42px; }
+        .ny-foot {
+          font: 800 12px/1.2 system-ui, sans-serif;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: var(--ny-main);
+        }
+        .ny-ring {
+          position: absolute;
+          top: -10px;
+          width: 10px;
+          height: 30px;
+          border-radius: 8px;
+          background: linear-gradient(90deg, #64748b, #f8fafc 45%, #475569);
+          box-shadow: 0 3px 4px rgba(0, 0, 0, 0.4);
+          transform: translateZ(22px);
+        }
+        .ny-ring-l { left: 30px; }
+        .ny-ring-r { right: 30px; }
+        .ny-cap {
+          position: absolute;
+          left: -8px;
+          top: -13px;
+          width: calc(100% + 18px);
+          height: 40px;
+          transform: translateZ(14px);
+          filter: drop-shadow(0 3px 3px rgba(15, 23, 42, 0.35));
+          pointer-events: none;
+        }
+        .ny-timer {
+          display: flex;
+          gap: 5px;
+          padding: 6px 8px;
+          border-radius: 14px;
+          background: rgba(11, 11, 16, 0.86);
+          border: 1px solid var(--ny-glow);
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+        }
+        .ny-unit {
+          min-width: 38px;
+          text-align: center;
+          color: #fff;
+          font-family: system-ui, sans-serif;
+        }
+        .ny-unit b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+        .ny-unit small { font-size: 8px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #fcd34d; }
+        .ny-banner {
+          padding: 8px 12px;
+          border-radius: 999px;
+          background: linear-gradient(90deg, var(--ny-dark), var(--ny-main), var(--ny-dark));
+          color: #fff;
+          font: 900 12px/1.3 system-ui, sans-serif;
+          text-align: center;
+          border: 1px solid #fde68a;
+        }
+        .ny-close,
+        .ny-mini {
+          cursor: pointer;
+          border: 1px solid rgba(255, 255, 255, 0.5);
+          background: rgba(11, 11, 16, 0.85);
+          color: #fff;
+          font-family: system-ui, sans-serif;
+        }
+        .ny-close {
+          position: absolute;
+          top: 0;
+          right: 0;
+          z-index: 2;
+          width: 24px;
+          height: 24px;
+          border-radius: 50%;
+          font-size: 15px;
           line-height: 1;
         }
-        .bd-flip-top,
-        .bd-flip-leaf-top {
-          top: 0;
-          align-items: flex-end;
-          border-radius: 11px 11px 0 0;
-          background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
+        .ny-mini {
+          padding: 9px 14px;
+          border-radius: 999px;
+          font-size: 13px;
+          font-weight: 800;
         }
-        .bd-flip-top span,
-        .bd-flip-leaf-top span {
-          transform: translateY(50%);
+        @media (max-width: ${MOBILE_BREAKPOINT - 1}px) {
+          .ny-dock { bottom: 10px; }
+          .ny-left { left: 8px; }
+          .ny-right { right: 8px; }
+          .ny-wrap { zoom: 0.62; }
+          .ny-close { width: 34px; height: 34px; font-size: 20px; }
         }
-        .bd-flip-bottom,
-        .bd-flip-leaf-bottom {
-          bottom: 0;
-          align-items: flex-start;
-          border-radius: 0 0 11px 11px;
-          background: linear-gradient(180deg, #e7ecf3 0%, #d4dce7 100%);
+        @keyframes nyFloat {
+          0%, 100% { transform: rotateX(6deg) rotateY(16deg); }
+          50% { transform: rotateX(2deg) rotateY(7deg) translateY(-4px); }
         }
-        .bd-flip-bottom span,
-        .bd-flip-leaf-bottom span {
-          transform: translateY(-50%);
+        @keyframes nyFloatRight {
+          0%, 100% { transform: rotateX(6deg) rotateY(-16deg); }
+          50% { transform: rotateX(2deg) rotateY(-7deg) translateY(-4px); }
         }
-        .bd-flip-leaf-top {
-          z-index: 15;
-          transform-origin: 50% 100%;
-          animation: bdFlipDown 0.3s ease-in forwards;
+        @keyframes nyTear {
+          0% { transform: translateZ(1px) rotateX(0deg); opacity: 1; }
+          70% { opacity: 1; }
+          100% { transform: translateZ(1px) rotateX(125deg); opacity: 0; }
         }
-        .bd-flip-leaf-bottom {
-          z-index: 16;
-          transform-origin: 50% 0%;
-          transform: rotateX(90deg);
-          animation: bdFlipUp 0.32s 0.28s ease-out forwards;
-        }
-        @keyframes bdFlipDown {
-          0% {
-            transform: rotateX(0deg);
-            filter: brightness(1);
-          }
-          100% {
-            transform: rotateX(-90deg);
-            filter: brightness(0.72);
-          }
-        }
-        @keyframes bdFlipUp {
-          0% {
-            transform: rotateX(90deg);
-            filter: brightness(0.75);
-          }
-          100% {
-            transform: rotateX(0deg);
-            filter: brightness(1);
-          }
+        @media (prefers-reduced-motion: reduce) {
+          .ny-calendar { animation: none; }
+          .ny-leaf { display: none; }
         }
       `}</style>
 
@@ -1020,43 +1350,8 @@ export default function ChristmasEffects() {
         />
       )}
 
-      {/* 3D সাদা স্টোন ফ্লিপ-ক্লক নিউ ইয়ার কাউন্টডাউন (বাম নিচের কোণা) */}
-      {SHOW_NEW_YEAR && nyState && (
-        <div
-          className="fixed bottom-4 left-4 select-none sm:bottom-6 sm:left-6"
-          style={{ zIndex: SCENE_Z + 2 }}
-          aria-live="polite"
-        >
-          {nyState.isNewYear ? (
-            <div className="bd-snow-ledge rounded-2xl border border-white/80 bg-gradient-to-b from-white via-[#f1f5f9] to-[#dbe3ed] px-5 py-3.5 shadow-[0_14px_32px_rgba(0,0,0,0.5),0_4px_0_#94a3b8]">
-              <div className="flex items-center gap-2.5">
-                <span className="text-xl">🎉</span>
-                <span className="text-base font-black tracking-wide text-slate-900 sm:text-lg">
-                  Happy New Year {nyState.targetYear}!
-                </span>
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-col items-start gap-2.5">
-              {/* উপরের শিরোনাম */}
-              <div className="bd-snow-ledge inline-flex items-center gap-1.5 rounded-full border border-amber-400/45 bg-[#0B0B10]/85 px-3.5 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.5)] backdrop-blur-md">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]" />
-                <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.18em] text-amber-300">
-                  Happy New Year {nyState.targetYear} In
-                </span>
-              </div>
-
-              {/* ৪টি বড় 3D সাদা স্টোন ফ্লিপ বক্স */}
-              <div className="flex items-center gap-2 sm:gap-2.5">
-                <FlipUnit value={pad(nyState.days)} label="Days" />
-                <FlipUnit value={pad(nyState.hours)} label="Hours" />
-                <FlipUnit value={pad(nyState.minutes)} label="Min" />
-                <FlipUnit value={pad(nyState.seconds)} label="Sec" />
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+      {/* বরফে ঢাকা 3D নিউ ইয়ার ক্যালেন্ডার (ট্রি চালু থাকলে ডান নিচে, না থাকলে বাম নিচে) */}
+      {SHOW_NEW_YEAR && nyState && <Calendar3D state={nyState} />}
     </>
   );
 }
